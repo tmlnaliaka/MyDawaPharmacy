@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout – PharmForYou</title>
+  <meta name="description" content="Securely complete your order with delivery details and payment method selection.">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .page-header { background: var(--gradient); padding: 2.5rem 1.5rem; }
+    .page-header h1 { color: #fff; font-size: 2rem; }
+    .page-header p { color: rgba(255,255,255,.8); margin-top: .25rem; }
+    .checkout-layout { display: grid; grid-template-columns: 1fr 360px; gap: 2rem; padding: 2rem 0 3rem; }
+    @media (max-width: 900px) { .checkout-layout { grid-template-columns: 1fr; } .summary-col { order: -1; } }
+    .step-header {
+      display: flex; align-items: center; gap: .75rem; margin-bottom: 1.5rem;
+      padding-bottom: 1rem; border-bottom: 2px solid var(--border);
+    }
+    .step-circle {
+      width: 2rem; height: 2rem; border-radius: 50%; background: var(--gradient);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .85rem; flex-shrink: 0; box-shadow: 0 2px 8px rgba(14,165,233,.4);
+    }
+    .payment-option {
+      display: flex; align-items: center; gap: .85rem;
+      border: 2px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem;
+      cursor: pointer; transition: all .2s;
+    }
+    .payment-option:hover { border-color: var(--primary); }
+    .payment-option.selected { border-color: var(--primary); background: var(--primary-light); }
+    .payment-option input[type="radio"] { accent-color: var(--primary); width: 1rem; height: 1rem; }
+    .payment-icon { width: 2.5rem; height: 2.5rem; border-radius: .5rem; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .summary-item { display: flex; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--border); font-size: .875rem; }
+    .summary-item:last-child { border-bottom: none; }
+    .success-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; z-index: 999; padding: 1.5rem;
+      animation: fadeIn .3s ease;
+    }
+    .success-card {
+      background: var(--surface); border-radius: 1.5rem; padding: 3rem 2.5rem; text-align: center;
+      max-width: 420px; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,.3);
+      animation: scaleIn .35s ease;
+    }
+    .success-icon {
+      width: 5rem; height: 5rem; background: linear-gradient(135deg,#10b981,#059669);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem; font-size: 2rem; color: #fff;
+      box-shadow: 0 8px 24px rgba(16,185,129,.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon"><i class="fas fa-pills"></i></div>
+        PharmForYou
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalog.html">Products</a>
+        <a href="cart.html"><i class="fas fa-arrow-left"></i> Back to Cart</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="container">
+      <h1><i class="fas fa-lock" style="opacity:.85"></i> Secure Checkout</h1>
+      <p>Complete your order securely. Your information is encrypted.</p>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Auth required -->
+    <div id="auth-required" class="empty-state" style="display:none;padding:4rem 0">
+      <div class="empty-state-icon"><i class="fas fa-lock"></i></div>
+      <h3>Please Log In</h3>
+      <p>Sign in to complete your purchase.</p>
+      <a href="login.html" class="btn btn-primary btn-lg">Login / Register</a>
+    </div>
+
+    <!-- Checkout content -->
+    <div id="checkout-view" style="display:none">
+      <div class="checkout-layout">
+        <!-- Left: Form -->
+        <div>
+          <!-- Shipping -->
+          <div class="card card-body" style="margin-bottom:1.5rem">
+            <div class="step-header">
+              <div class="step-circle">1</div>
+              <div>
+                <h3 style="font-weight:800">Shipping Information</h3>
+                <p style="font-size:.8rem;color:var(--text-muted);margin-top:.1rem">Where should we deliver your order?</p>
+              </div>
+            </div>
+            <form id="checkout-form">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+                <div class="form-group">
+                  <label class="form-label">Full Name</label>
+                  <input class="form-control" id="full_name" name="full_name" type="text" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input class="form-control" id="phone" name="phone" type="tel" placeholder="+254 700 000 000" required>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:1rem">
+                <label class="form-label">Delivery Address</label>
+                <textarea class="form-control" id="address" name="address" rows="3" placeholder="Street address, city, county…" required></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Order Notes (optional)</label>
+                <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Any special instructions for your order…"></textarea>
+              </div>
+            </form>
+          </div>
+
+          <!-- Payment -->
+          <div class="card card-body" style="margin-bottom:1.5rem">
+            <div class="step-header">
+              <div class="step-circle">2</div>
+              <div>
+                <h3 style="font-weight:800">Payment Method</h3>
+                <p style="font-size:.8rem;color:var(--text-muted);margin-top:.1rem">Choose how you'd like to pay.</p>
+              </div>
+            </div>
+            <div id="payment-options" style="display:flex;flex-direction:column;gap:.75rem">
+              <label class="payment-option selected">
+                <input type="radio" name="payment" value="mpesa" checked>
+                <div class="payment-icon" style="background:#d1fae5;color:#059669"><i class="fas fa-mobile-alt"></i></div>
+                <div>
+                  <div style="font-weight:700">M-Pesa</div>
+                  <div style="font-size:.8rem;color:var(--text-muted)">Pay with mobile money</div>
+                </div>
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="payment" value="credit_card">
+                <div class="payment-icon" style="background:#e0f2fe;color:#0284c7"><i class="fas fa-credit-card"></i></div>
+                <div>
+                  <div style="font-weight:700">Credit / Debit Card</div>
+                  <div style="font-size:.8rem;color:var(--text-muted)">Visa, Mastercard, Amex</div>
+                </div>
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="payment" value="cod">
+                <div class="payment-icon" style="background:#fef3c7;color:#d97706"><i class="fas fa-money-bill-wave"></i></div>
+                <div>
+                  <div style="font-weight:700">Cash on Delivery</div>
+                  <div style="font-size:.8rem;color:var(--text-muted)">Pay when your order arrives</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Place order -->
+          <button id="place-order-btn" class="btn btn-primary btn-block btn-lg" style="font-size:1.1rem">
+            <i class="fas fa-lock"></i> Place Order & Pay
+          </button>
+          <p style="text-align:center;font-size:.8rem;color:var(--text-muted);margin-top:.75rem">
+            <i class="fas fa-shield-alt"></i> Your payment is secured with 256-bit SSL encryption.
+          </p>
+        </div>
+
+        <!-- Right: Summary -->
+        <aside class="summary-col">
+          <div class="order-summary card card-body">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:1.25rem">Order Summary</h3>
+            <div id="checkout-items" style="margin-bottom:1rem"></div>
+            <div class="summary-line">
+              <span style="color:var(--text-muted)">Subtotal</span><span id="co-subtotal">KES 0.00</span>
+            </div>
+            <div class="summary-line">
+              <span style="color:var(--text-muted)">Tax (8%)</span><span id="co-tax">KES 0.00</span>
+            </div>
+            <div class="summary-line" style="color:var(--success)">
+              <span>Discount</span><span id="co-discount">-KES 0.00</span>
+            </div>
+            <div class="summary-total">
+              <span>Total</span>
+              <span id="co-total" style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">KES 0.00</span>
+            </div>
+          </div>
+
+          <div class="alert alert-info" style="margin-top:1rem">
+            <i class="fas fa-info-circle"></i>
+            <span>Your order will be reviewed by a licensed pharmacist before dispatch.</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Success Modal -->
+  <div id="success-overlay" style="display:none" class="success-overlay">
+    <div class="success-card">
+      <div class="success-icon"><i class="fas fa-check"></i></div>
+      <h2 style="font-size:1.7rem;font-weight:800;margin-bottom:.5rem">Order Placed! 🎉</h2>
+      <p style="color:var(--text-muted);margin-bottom:.5rem">Your order <strong id="success-order-num" style="color:var(--primary)"></strong> has been confirmed.</p>
+      <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:2rem">A pharmacist will review your prescription and contact you shortly.</p>
+      <div style="display:flex;flex-direction:column;gap:.75rem">
+        <a href="index.html" class="btn btn-primary btn-block">Continue Shopping</a>
+        <a href="catalog.html" class="btn btn-ghost btn-block">Browse More Products</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { getToken, getUser, isAuth, clearAuth, apiFetch, showToast, escapeHtml, fmt } from "/js/api.js";
+
+    const authRequired = document.getElementById("auth-required");
+    const checkoutView = document.getElementById("checkout-view");
+
+    if (!isAuth()) {
+      authRequired.style.display = "block";
+      checkoutView.style.display = "none";
+    } else {
+      checkoutView.style.display = "block";
+      loadCheckout();
+    }
+
+    // Payment option styling
+    document.querySelectorAll(".payment-option").forEach(label => {
+      label.querySelector("input").addEventListener("change", () => {
+        document.querySelectorAll(".payment-option").forEach(l => l.classList.remove("selected"));
+        label.classList.add("selected");
+      });
+    });
+
+    async function errorText(res) {
+      try { return (await res.json()).detail || "Error"; } catch { return "Error"; }
+    }
+
+    async function loadCheckout() {
+      try {
+        const res = await apiFetch("/cart/");
+        if (!res.ok) { showToast("Could not load cart", "error"); return; }
+        const cart = await res.json();
+        const items = cart.items || [];
+
+        if (!items.length) {
+          checkoutView.innerHTML = `<div class="empty-state" style="padding:4rem 0"><div class="empty-state-icon"><i class="fas fa-shopping-cart"></i></div><h3>Your cart is empty</h3><p>Add some products before checking out.</p><a href="catalog.html" class="btn btn-primary">Browse Products</a></div>`;
+          return;
+        }
+
+        // Render items in summary
+        document.getElementById("checkout-items").innerHTML = items.map(i => `
+          <div class="summary-item">
+            <span style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(i.product_name)}">${escapeHtml(i.product_name)} ×${i.quantity}</span>
+            <span style="font-weight:700">${fmt(i.subtotal)}</span>
+          </div>
+        `).join("");
+
+        document.getElementById("co-subtotal").textContent = fmt(cart.subtotal || 0);
+        document.getElementById("co-tax").textContent = fmt(cart.tax_amount || 0);
+        document.getElementById("co-discount").textContent = `-${fmt(cart.discount_amount || 0)}`;
+        document.getElementById("co-total").textContent = fmt(cart.total || 0);
+
+        // Pre-fill user info
+        const user = getUser();
+        if (user) {
+          document.getElementById("full_name").value = user.full_name || "";
+          document.getElementById("phone").value = user.phone || "";
+        }
+
+        // Place order
+        document.getElementById("place-order-btn").onclick = async () => await submitOrder(cart);
+      } catch (err) {
+        showToast("Failed to load checkout", "error");
+      }
+    }
+
+    async function submitOrder(cart) {
+      const btn = document.getElementById("place-order-btn");
+      const full_name = document.getElementById("full_name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+      const payment_method = document.querySelector("[name=payment]:checked")?.value || "cod";
+
+      if (!full_name || !phone || !address) { showToast("Please fill in all required fields", "warning"); return; }
+
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Placing Order…';
+
+      try {
+        const items = cart.items.map(i => ({ product_id: i.product_id, quantity: i.quantity }));
+        const orderRes = await apiFetch("/cart/checkout", {
+          method: "POST", body: JSON.stringify({ items, notes: `${notes}\nDelivery to: ${address}\nPhone: ${phone}`, discount_code: cart.discount_code || null })
+        });
+        if (!orderRes.ok) throw new Error(await errorText(orderRes));
+        const order = await orderRes.json();
+
+        // Process payment based on selected method
+        let paymentSuccess = false;
+        
+        if (payment_method === "mpesa") {
+          // M-Pesa payment
+          const mpesaRes = await apiFetch("/payments/mpesa/initiate", {
+            method: "POST",
+            body: JSON.stringify({
+              order_id: order.id,
+              phone_number: phone,
+              amount: cart.total
+            })
+          });
+          if (!mpesaRes.ok) throw new Error(await errorText(mpesaRes));
+          const mpesaData = await mpesaRes.json();
+          showToast("M-Pesa STK Push sent to your phone. Please enter your PIN.", "success");
+          paymentSuccess = true;
+        } else if (payment_method === "credit_card") {
+          // Card payment - show card form
+          showCardPaymentForm(order.id, cart.total, phone, address, full_name);
+          return; // Return early to let card form handle completion
+        } else if (payment_method === "cod") {
+          // Cash on delivery - create receipt
+          const codRes = await apiFetch("/payments/delivery/receipt", {
+            method: "POST",
+            body: JSON.stringify({
+              order_id: order.id,
+              delivery_address: address,
+              delivery_instructions: notes,
+              recipient_name: full_name,
+              recipient_phone: phone,
+              amount_due: cart.total
+            })
+          });
+          if (!codRes.ok) throw new Error(await errorText(codRes));
+          const codData = await codRes.json();
+          showToast(`Order placed! Receipt: ${codData.receipt_number}. Verification code: ${codData.verification_code}`, "success");
+          paymentSuccess = true;
+        }
+
+        if (paymentSuccess) {
+          document.getElementById("success-order-num").textContent = order.order_number;
+          document.getElementById("success-overlay").style.display = "flex";
+        }
+      } catch (err) {
+        showToast(err.message || "Checkout failed. Please try again.", "error");
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock"></i> Place Order & Pay';
+      }
+    }
+
+    function showCardPaymentForm(orderId, amount, phone, address, fullName) {
+      // Create modal for card payment
+      const modal = document.createElement("div");
+      modal.className = "success-overlay";
+      modal.style.display = "flex";
+      modal.innerHTML = `
+        <div class="success-card" style="max-width:500px;text-align:left">
+          <h3 style="font-weight:800;margin-bottom:1rem">Card Payment</h3>
+          <form id="card-form">
+            <div class="form-group" style="margin-bottom:1rem">
+              <label class="form-label">Card Number</label>
+              <input class="form-control" id="card-number" type="text" placeholder="4111 1111 1111 1111" required>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+              <div class="form-group">
+                <label class="form-label">Expiry Date</label>
+                <div style="display:flex;gap:.5rem">
+                  <input class="form-control" id="card-month" type="text" placeholder="MM" maxlength="2" required>
+                  <input class="form-control" id="card-year" type="text" placeholder="YY" maxlength="2" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">CVV</label>
+                <input class="form-control" id="card-cvv" type="text" placeholder="123" maxlength="4" required>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem">
+              <label class="form-label">Cardholder Name</label>
+              <input class="form-control" id="card-name" type="text" value="${fullName}" required>
+            </div>
+            <div class="form-group" style="margin-bottom:1.5rem">
+              <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+                <input type="checkbox" id="save-card">
+                <span style="font-size:.875rem">Save card for future purchases</span>
+              </label>
+            </div>
+            <div style="display:flex;gap:.75rem">
+              <button type="button" class="btn btn-ghost" onclick="this.closest('.success-overlay').remove()">Cancel</button>
+              <button type="submit" class="btn btn-primary" style="flex:1">Pay ${fmt(amount)}</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.querySelector("#card-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const submitBtn = modal.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing…';
+
+        try {
+          const cardRes = await apiFetch("/payments/card/process", {
+            method: "POST",
+            body: JSON.stringify({
+              order_id: orderId,
+              card_number: document.getElementById("card-number").value,
+              cardholder_name: document.getElementById("card-name").value,
+              expiry_month: parseInt(document.getElementById("card-month").value),
+              expiry_year: parseInt("20" + document.getElementById("card-year").value),
+              cvv: document.getElementById("card-cvv").value,
+              save_card: document.getElementById("save-card").checked,
+              amount: amount
+            })
+          });
+          if (!cardRes.ok) throw new Error(await errorText(cardRes));
+          const cardData = await cardRes.json();
+          
+          modal.remove();
+          document.getElementById("success-order-num").textContent = `ORD-${orderId}`;
+          document.getElementById("success-overlay").style.display = "flex";
+        } catch (err) {
+          showToast(err.message || "Card payment failed", "error");
+          submitBtn.disabled = false;
+          submitBtn.textContent = `Pay ${fmt(amount)}`;
+        }
+      };
+    }
+  </script>
+</body>
+</html>
