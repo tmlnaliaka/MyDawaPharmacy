@@ -69,13 +69,13 @@ def test_tax_rate_custom():
 def test_discount_save10():
     result = _calc_cart_total(100.0, discount_code="SAVE10")
     assert result["discount_amount"] == pytest.approx(10.0)
-    assert result["total"] == pytest.approx(98.0)
+    assert result["total"] == pytest.approx(97.20)
 
 
 def test_discount_save20():
     result = _calc_cart_total(100.0, discount_code="SAVE20")
     assert result["discount_amount"] == pytest.approx(20.0)
-    assert result["total"] == pytest.approx(88.0)
+    assert result["total"] == pytest.approx(86.40)
 
 
 def test_discount_with_zero_subtotal():
