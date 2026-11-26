@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account - PharmForYou</title>
+  <meta name="description" content="Manage your account, orders, prescriptions, and health services.">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <!-- TOP STRIP -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <span><i class="fas fa-check-circle"></i> Licensed online pharmacy</span>
+      <span><i class="fas fa-truck"></i> Fast delivery across Nairobi</span>
+      <span><i class="fas fa-lock"></i> Secure checkout</span>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon"><i class="fas fa-plus"></i></div>
+        <span class="brand-name">PharmForYou</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalog.html">Shop</a>
+        <a href="customer-dashboard.html" class="active">My Account</a>
+        <a href="cart.html" class="nav-cart" id="cart-link">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-badge" id="cart-count">0</span>
+        </a>
+        <button id="auth-btn" class="btn-auth">Logout</button>
+      </div>
+      <button id="mobile-menu-btn" class="mobile-menu-btn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD CONTENT -->
+  <section class="section">
+    <div class="container">
+      <div class="dashboard-header">
+        <h1 class="section-title">My <span class="gradient-text">Account</span></h1>
+        <p class="section-subtitle">Manage your orders, prescriptions, and health services</p>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- User Info Card -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-user"></i></div>
+            <h3>Profile Information</h3>
+          </div>
+          <div class="card-body">
+            <div id="user-info">
+              <p><strong>Name:</strong> <span id="user-name">Loading...</span></p>
+              <p><strong>Email:</strong> <span id="user-email">Loading...</span></p>
+              <p><strong>Phone:</strong> <span id="user-phone">Loading...</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-card dashboard-card--full">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-bolt"></i></div>
+            <h3>Quick Actions</h3>
+          </div>
+          <div class="card-body">
+            <div class="action-grid">
+              <a href="prescription-upload.html" class="action-card">
+                <div class="action-icon"><i class="fas fa-file-prescription"></i></div>
+                <span>Upload Prescription</span>
+              </a>
+              <a href="hiv-test-upload.html" class="action-card">
+                <div class="action-icon"><i class="fas fa-heartbeat"></i></div>
+                <span>Upload HIV Test Results</span>
+              </a>
+              <a href="consultation-booking.html" class="action-card">
+                <div class="action-icon"><i class="fas fa-user-md"></i></div>
+                <span>Book Consultation</span>
+              </a>
+              <a href="supplement-quiz.html" class="action-card">
+                <div class="action-icon"><i class="fas fa-clipboard-list"></i></div>
+                <span>Take Supplement Quiz</span>
+              </a>
+              <a href="catalog.html" class="action-card">
+                <div class="action-icon"><i class="fas fa-store"></i></div>
+                <span>Shop Products</span>
+              </a>
+              <a href="cart.html" class="action-card">
+                <div class="action-icon"><i class="fas fa-shopping-cart"></i></div>
+                <span>View Cart</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="dashboard-card dashboard-card--full">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-box"></i></div>
+            <h3>Recent Orders</h3>
+          </div>
+          <div class="card-body">
+            <div id="orders-list">
+              <p>Loading orders...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h4><i class="fas fa-plus" style="color:var(--primary)"></i> <span class="brand-name">PharmForYou</span></h4>
+        <p>Your trusted digital healthcare partner in Kenya.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="catalog.html">Shop Products</a></li>
+          <li><a href="customer-dashboard.html">My Account</a></li>
+          <li><a href="index.html#how-it-works">How It Works</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© <span id="footer-year"></span> <span class="brand-name">PharmForYou</span>. All rights reserved.</div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { getToken, getUser, clearAuth, isAuth, apiFetch, updateCartBadge, showToast, escapeHtml } from "/js/api.js";
+
+    // Redirect if not logged in
+    if (!isAuth()) {
+      location.href = "login.html";
+    }
+
+    const authBtn = document.getElementById("auth-btn");
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const navLinks = document.querySelector(".nav-links");
+
+    mobileMenuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+
+    authBtn.textContent = "Logout";
+    authBtn.onclick = () => { 
+      clearAuth(); 
+      location.href = "index.html"; 
+    };
+
+    // Load user info
+    function loadUserInfo() {
+      const user = getUser();
+      if (user) {
+        document.getElementById("user-name").textContent = user.full_name || "N/A";
+        document.getElementById("user-email").textContent = user.email || "N/A";
+        document.getElementById("user-phone").textContent = user.phone || "Not provided";
+      }
+    }
+
+    // Load orders
+    async function loadOrders() {
+      try {
+        const res = await apiFetch("/orders/my-orders");
+        if (res.ok) {
+          const orders = await res.json();
+          const ordersList = document.getElementById("orders-list");
+          
+          if (!orders || orders.length === 0) {
+            ordersList.innerHTML = "<p>No orders yet. <a href='catalog.html'>Start shopping</a></p>";
+            return;
+          }
+
+          ordersList.innerHTML = orders.slice(0, 5).map(order => `
+            <div class="order-item">
+              <div class="order-info">
+                <strong>Order #${order.order_number || order.id}</strong>
+                <span class="order-status order-status--${order.status?.toLowerCase()}">${order.status || "Pending"}</span>
+              </div>
+              <div class="order-details">
+                <span>${new Date(order.created_at).toLocaleDateString()}</span>
+                <span>${escapeHtml(order.total_amount ? "KES " + order.total_amount : "N/A")}</span>
+              </div>
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        console.error("Failed to load orders:", err);
+        document.getElementById("orders-list").innerHTML = "<p>Could not load orders.</p>";
+      }
+    }
+
+    // Initialize
+    loadUserInfo();
+    updateCartBadge();
+    loadOrders();
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+
+  <style>
+    .dashboard-header {
+      margin-bottom: 2rem;
+    }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .dashboard-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+    }
+    .dashboard-card--full {
+      grid-column: 1 / -1;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .card-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius);
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.2rem;
+    }
+    .card-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .card-body p {
+      margin: 0.5rem 0;
+      color: var(--text-muted);
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+    .action-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1.5rem;
+      background: var(--bg);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.2s;
+      border: 1px solid var(--border);
+    }
+    .action-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .action-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: var(--gradient-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: var(--bg);
+      border-radius: var(--radius);
+      margin-bottom: 0.5rem;
+    }
+    .order-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .order-status {
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .order-status--pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .order-status--approved {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .order-status--delivered {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .order-details {
+      display: flex;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+  </style>
+</body>
+</html>
