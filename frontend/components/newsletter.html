@@ -2,15 +2,15 @@
 <section class="newsletter-section">
   <div class="container newsletter-inner">
     <div class="newsletter-content">
-      <span class="eyebrow" style="color:rgba(255,255,255,.7)">Stay Informed</span>
-      <h2>Subscribe to our newsletter</h2>
-      <p>Get free health tips, exclusive offers, and wellness advice delivered to your inbox.</p>
+      <span class="eyebrow">Stay Informed</span>
+      <h2>Subscribe to updates</h2>
+      <p>Receive stock availability notices and seasonal health guidance by email.</p>
     </div>
     <form id="subscribe-newsletter-form" class="newsletter-form">
       <div class="newsletter-input-group">
         <input type="email" class="newsletter-input" name="subscription-email" placeholder="Enter your email address" required>
-        <button type="submit" class="btn btn-light btn-lg" id="btn-subscribe-newsletter">
-          Subscribe <i class="fas fa-paper-plane"></i>
+        <button type="submit" class="btn btn-primary" id="btn-subscribe-newsletter">
+          Subscribe
         </button>
       </div>
       <p class="newsletter-disclaimer">
@@ -22,39 +22,37 @@
 
 <style>
 .newsletter-section {
-  background: linear-gradient(135deg, #064e3b, #0f766e);
-  padding: 4rem 1.5rem;
+  background: var(--color-ink);
+  padding: var(--space-12) var(--space-6);
 }
 .newsletter-inner {
-  display: flex; align-items: center; justify-content: space-between; gap: 3rem;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-8);
   flex-wrap: wrap;
 }
-.newsletter-content { flex: 1; min-width: 280px; }
+.newsletter-content { flex: 1; min-width: 260px; }
+.newsletter-content .eyebrow { color: var(--color-primary-border); }
 .newsletter-content h2 {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-  color: #fff; margin: .5rem 0;
+  font-size: var(--text-xl);
+  color: var(--color-text-on-dark); margin: var(--space-2) 0;
 }
-.newsletter-content p { color: rgba(255,255,255,.78); font-size: .95rem; }
-.newsletter-form { min-width: 320px; flex: 1; }
+.newsletter-content p { color: var(--color-text-on-dark-muted); font-size: var(--text-sm); }
+.newsletter-form { min-width: 300px; flex: 1; }
 .newsletter-input-group {
-  display: flex; gap: .5rem; background: rgba(255,255,255,.12);
-  border: 1px solid rgba(255,255,255,.2); border-radius: 999px;
-  padding: .35rem; overflow: hidden;
+  display: flex; gap: var(--space-2);
 }
 .newsletter-input {
-  flex: 1; background: transparent; border: none; padding: .75rem 1.25rem;
-  color: #fff; font-size: .92rem; outline: none; font-family: inherit;
+  flex: 1; background: var(--color-surface); border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius); padding: var(--space-2) var(--space-3);
+  color: var(--color-text); font-size: var(--text-sm); outline: none; font-family: inherit;
 }
-.newsletter-input::placeholder { color: rgba(255,255,255,.55); }
-.newsletter-input-group .btn-light { border-radius: 999px; padding: .7rem 1.5rem; font-size: .9rem; }
+.newsletter-input::placeholder { color: var(--color-text-muted); }
 .newsletter-disclaimer {
-  color: rgba(255,255,255,.5); font-size: .75rem; margin-top: .6rem;
-  display: flex; align-items: center; gap: .35rem;
+  color: var(--color-text-on-dark-muted); font-size: var(--text-xs); margin-top: var(--space-2);
+  display: flex; align-items: center; gap: var(--space-2);
 }
 
 @media (max-width: 640px) {
-  .newsletter-input-group { flex-direction: column; border-radius: var(--radius-lg); background: transparent; border: none; gap: .5rem; }
-  .newsletter-input { background: rgba(255,255,255,.12); border-radius: 999px; border: 1px solid rgba(255,255,255,.2); }
+  .newsletter-input-group { flex-direction: column; }
 }
 </style>
 
