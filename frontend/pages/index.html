@@ -52,24 +52,19 @@
   <section class="hero">
     <div class="hero-inner container">
       <div class="hero-copy">
-        <div class="hero-badge"><span class="dot"></span><span id="hero-badge-text">Now Serving Nairobi & Surroundings</span></div>
-        <h1 class="hero-title">Live Well, Stay Well with <span class="gradient-text">PharmForYou</span></h1>
+        <div class="hero-area" id="hero-badge-text">Now Serving Nairobi & Surroundings</div>
+        <h1 class="hero-title">Order medicines and prescriptions in Nairobi</h1>
         <p class="hero-desc" id="hero-desc">Order genuine medicines, upload prescriptions, and get pharmacist-verified care delivered to your door.</p>
         <div class="hero-actions">
-          <a href="catalog.html" class="btn btn-primary btn-lg"><i class="fas fa-store"></i> Shop Medicines</a>
-          <a href="prescription-upload.html" class="btn btn-outline btn-lg"><i class="fas fa-file-prescription"></i> Upload Prescription</a>
-        </div>
-        <div class="hero-stats" id="hero-stats">
-          <div class="skeleton" style="height:42px;width:170px;border-radius:999px"></div>
-          <div class="skeleton" style="height:42px;width:150px;border-radius:999px"></div>
-          <div class="skeleton" style="height:42px;width:150px;border-radius:999px"></div>
+          <a href="catalog.html" class="btn btn-primary btn-lg">Shop Medicines</a>
+          <a href="prescription-upload.html" class="btn btn-outline btn-lg">Upload Prescription</a>
         </div>
         <!-- Enhanced Search Bar -->
-        <div class="hero-search" style="margin-top:2rem">
+        <div class="hero-search" style="margin-top:24px">
           <div class="enhanced-search" id="enhancedSearch">
             <div class="search-input-wrap">
-              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="search" class="enhanced-search-input" id="enhancedSearchInput" placeholder="Search for Medication & Products..." autocomplete="off" />
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" class="enhanced-search-input" id="enhancedSearchInput" placeholder="Search medicines, active ingredients, or brands" autocomplete="off" />
             </div>
             <div class="search-results-panel" id="searchResultsPanel">
               <div class="sr-pane featured-search" id="srProductsPane" style="display:none">
@@ -90,7 +85,7 @@
                   <div class="sr-section-head">
                     <span class="sr-section-title">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                      Trending Searches
+                      Common Searches
                     </span>
                   </div>
                   <ul class="trending-list" id="trendingList">
@@ -105,25 +100,35 @@
             </div>
           </div>
         </div>
+        <div class="hero-stats" id="hero-stats">
+          <div class="skeleton" style="height:36px;width:120px"></div>
+          <div class="skeleton" style="height:36px;width:120px"></div>
+          <div class="skeleton" style="height:36px;width:120px"></div>
+        </div>
       </div>
-      <div class="hero-visual">
-        <div class="hero-phone">
-          <div class="phone-top"><span></span><span></span><span></span></div>
-          <div class="phone-card large">
-            <div class="phone-icon"><i class="fas fa-prescription-bottle-alt"></i></div>
-            <strong>Pharmacist Verified</strong>
-            <small>Every Rx order is reviewed before dispatch</small>
-          </div>
-          <div class="phone-card">
-            <span>Delivery ETA</span>
-            <strong>Under 4 hours</strong>
-          </div>
-          <div class="phone-card">
-            <span>Cart</span>
-            <strong id="phone-cart-count">0 items</strong>
+      <div class="hero-summary-card">
+        <div class="hero-summary-row">
+          <div class="hero-summary-icon"><i class="fas fa-prescription-bottle-alt"></i></div>
+          <div>
+            <strong>Pharmacist Review</strong>
+            <small>Every prescription order is verified by a licensed pharmacist before dispatch.</small>
           </div>
         </div>
-        <div id="hero-cards" class="hero-cards"></div>
+        <div class="hero-summary-row">
+          <div class="hero-summary-icon"><i class="fas fa-truck"></i></div>
+          <div>
+            <strong>Delivery ETA: Under 4 hours</strong>
+            <small>Same-day delivery available within Nairobi.</small>
+          </div>
+        </div>
+        <div class="hero-summary-row">
+          <div class="hero-summary-icon"><i class="fas fa-shopping-cart"></i></div>
+          <div>
+            <strong>Current Cart</strong>
+            <small id="phone-cart-count">0 items</small>
+          </div>
+        </div>
+        <div id="hero-cards" style="display:none"></div>
       </div>
     </div>
   </section>
@@ -143,18 +148,17 @@
     <div class="container">
       <div class="split-section">
         <div>
-          <span class="eyebrow">Prescription made simple</span>
-          <h2 class="section-title left">Upload your prescription and let pharmacists handle the rest.</h2>
-          <p class="section-subtitle left">Securely submit your prescription, receive pharmacist confirmation, and get genuine medicines delivered.</p>
+          <span class="eyebrow">Prescription Fulfillment</span>
+          <h2 class="section-title">Upload your prescription for pharmacist review.</h2>
+          <p class="section-subtitle">Submit a photo or PDF of your doctor's prescription. Once verified by a licensed pharmacist, we dispatch your medicines.</p>
           <div class="action-row">
-            <a href="prescription-upload.html" class="btn btn-primary btn-lg"><i class="fas fa-upload"></i> Upload Prescription</a>
-            <a href="pharmacists.html" class="btn btn-soft btn-lg"><i class="fas fa-comment-medical"></i> Speak to Pharmacist</a>
+            <a href="prescription-upload.html" class="btn btn-primary">Upload Prescription</a>
+            <a href="pharmacists.html" class="btn btn-outline">Speak to Pharmacist</a>
           </div>
         </div>
         <div class="prescription-card">
-          <div class="prescription-icon"><i class="fas fa-file-prescription"></i></div>
           <h3>Rx Review Workflow</h3>
-          <p>Prescription-only products stay locked until a licensed pharmacist verifies your order.</p>
+          <p>Prescription-only medicines remain locked until a licensed pharmacist verifies your order.</p>
           <div class="mini-steps">
             <div><b>1</b><span>Upload</span></div>
             <div><b>2</b><span>Verify</span></div>
@@ -168,13 +172,13 @@
   <!-- CATEGORIES -->
   <section class="section">
     <div class="container">
-      <h2 class="section-title">Shop by <span class="gradient-text">Category</span></h2>
-      <p class="section-subtitle" id="category-subtitle">Browse trusted wellness categories from PharmForYou.</p>
+      <h2 class="section-title">Shop by Category</h2>
+      <p class="section-subtitle" id="category-subtitle">Browse medicine and wellness categories.</p>
       <div class="category-grid" id="category-grid">
-        <div class="skeleton" style="height:130px;border-radius:1.25rem"></div>
-        <div class="skeleton" style="height:130px;border-radius:1.25rem"></div>
-        <div class="skeleton" style="height:130px;border-radius:1.25rem"></div>
-        <div class="skeleton" style="height:130px;border-radius:1.25rem"></div>
+        <div class="skeleton" style="height:100px"></div>
+        <div class="skeleton" style="height:100px"></div>
+        <div class="skeleton" style="height:100px"></div>
+        <div class="skeleton" style="height:100px"></div>
       </div>
     </div>
   </section>
@@ -183,13 +187,13 @@
   <section class="section section-alt" id="shop-by-condition">
     <div class="container">
       <div class="condition-header">
-        <h2 class="section-title">Shop by <span class="gradient-text">Condition</span></h2>
+        <h2 class="section-title">Shop by Condition</h2>
         <a href="catalog.html" class="cmp-viewall">
           See all conditions
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
       </div>
-      <p class="section-subtitle">Find products tailored to your health needs</p>
+      <p class="section-subtitle">Browse products by health category.</p>
       <div class="condition-grid" id="condition-grid">
         <a href="catalog.html" class="condition-item" data-condition="pain-relief">
           <div class="condition-icon"><i class="fas fa-head-side-cough"></i></div>
@@ -243,20 +247,20 @@
   <section class="section" id="featured-brands">
     <div class="container">
       <div class="brand-header">
-        <h2 class="section-title">Featured <span class="gradient-text">Brands</span></h2>
+        <h2 class="section-title">Featured Brands</h2>
         <a href="catalog.html" class="bmp-view-all">
           View all brands
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
       </div>
-      <p class="section-subtitle">Trusted brands you know and love</p>
+      <p class="section-subtitle">Available pharmaceutical manufacturers.</p>
       <div class="brand-grid">
         <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>GSK</span></div><span class="brand-name-label">GlaxoSmithKline</span></a>
         <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>Bayer</span></div><span class="brand-name-label">Bayer</span></a>
         <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>Pfizer</span></div><span class="brand-name-label">Pfizer</span></a>
         <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>Sanofi</span></div><span class="brand-name-label">Sanofi</span></a>
         <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>Novartis</span></div><span class="brand-name-label">Novartis</span></a>
-        <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>J&J</span></div><span class="brand-name-label">Johnson & Johnson</span></a>
+        <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>J&amp;J</span></div><span class="brand-name-label">Johnson &amp; Johnson</span></a>
       </div>
     </div>
   </section>
@@ -264,8 +268,8 @@
   <!-- SERVICES SECTION -->
   <section class="section section-alt" id="services">
     <div class="container">
-      <h2 class="section-title">Our <span class="gradient-text">Services</span></h2>
-      <p class="section-subtitle">Comprehensive healthcare services at your fingertips</p>
+      <h2 class="section-title">Pharmacy Services</h2>
+      <p class="section-subtitle">Clinical and prescription services available online.</p>
       <div class="services-grid">
         <a href="prescription-upload.html" class="service-card">
           <div class="service-icon service-icon--rx">
@@ -323,94 +327,61 @@
   <!-- FEATURES SECTION -->
   <section class="section">
     <div class="container">
-      <h2 class="section-title">Why Choose <span class="gradient-text">PharmForYou?</span></h2>
-      <p class="section-subtitle" id="features-subtitle">Clean, secure, and pharmacist-led care for every order.</p>
+      <h2 class="section-title">Why PharmForYou</h2>
+      <p class="section-subtitle" id="features-subtitle">Licensed dispensing and verified supply for every order.</p>
       <div class="feature-grid" id="features"></div>
     </div>
   </section>
 
-  <!-- SUPPLEMENT QUIZ TEASER -->
-  <section class="section quiz-section">
-    <div class="container quiz-inner">
-      <div class="quiz-content">
-        <div class="quiz-icon">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-        </div>
-        <h2>Not sure which supplements are right for you?</h2>
-        <p>Take our quick supplement quiz and get personalized recommendations based on your health needs and lifestyle.</p>
-        <a href="supplement-quiz.html" class="btn btn-light btn-lg">
-          <i class="fas fa-clipboard-list"></i> Take the Quiz
-        </a>
-      </div>
-      <div class="quiz-visual">
-        <div class="quiz-card"><i class="fas fa-apple-alt"></i><strong>Vitamin C</strong><span>Immune support</span></div>
-        <div class="quiz-card quiz-card--2"><i class="fas fa-bolt"></i><strong>Vitamin B12</strong><span>Energy boost</span></div>
-        <div class="quiz-card quiz-card--3"><i class="fas fa-dumbbell"></i><strong>Protein</strong><span>Muscle recovery</span></div>
-      </div>
-    </div>
-  </section>
-
   <!-- FEATURED PRODUCTS -->
-  <section class="section" id="featured-products-section">
+  <section class="section section-alt" id="featured-products-section">
     <div class="container">
-      <h2 class="section-title">Featured <span class="gradient-text">Products</span></h2>
-      <p class="section-subtitle">Popular medicines and wellness products available now.</p>
-      <div id="featured-products" class="product-grid">
-        <div class="skeleton" style="height:260px;border-radius:1.25rem"></div>
-        <div class="skeleton" style="height:260px;border-radius:1.25rem"></div>
-        <div class="skeleton" style="height:260px;border-radius:1.25rem"></div>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Featured Products</h2>
+          <p class="section-subtitle">Commonly ordered medicines and health supplies.</p>
+        </div>
+        <a href="catalog.html" class="btn btn-outline">View All Products</a>
       </div>
-      <div class="center-actions">
-        <a href="catalog.html" class="btn btn-primary btn-lg">View All Products <i class="fas fa-arrow-right"></i></a>
+      <div id="featured-products" class="product-grid">
+        <div class="skeleton" style="height:240px"></div>
+        <div class="skeleton" style="height:240px"></div>
+        <div class="skeleton" style="height:240px"></div>
       </div>
     </div>
   </section>
 
   <!-- MY HEALTH CENTER -->
-  <section class="section section-alt" id="health-center">
+  <section class="section" id="health-center">
     <div class="container">
-      <h2 class="section-title">Simplify Your Health Journey with <span class="gradient-text">My Health Center</span></h2>
-      <p class="section-subtitle">Personalized care programs for chronic conditions and wellness</p>
+      <h2 class="section-title">My Health Center</h2>
+      <p class="section-subtitle">Care programs for chronic conditions and ongoing medication support.</p>
       <div class="hc-grid">
         <div class="hc-card hc-card--featured">
           <div class="hc-card-header">
             <div class="hc-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             </div>
             <h3>Mzima Chronic Care Program</h3>
           </div>
-          <p>Comprehensive support for managing chronic conditions with medication, monitoring, and specialist consultations.</p>
-          <a href="customer-dashboard.html" class="btn btn-primary btn-sm">Learn More <i class="fas fa-arrow-right"></i></a>
+          <p>Ongoing support for chronic conditions with scheduled refills, monitoring, and clinician consultations.</p>
+          <a href="customer-dashboard.html" class="btn btn-primary btn-sm">Learn More</a>
         </div>
-        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h4>Hypertension</h4><p>Manage your blood pressure</p><a href="catalog.html" class="hc-link">Browse <i class="fas fa-arrow-right"></i></a></div>
-        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="12" y1="12" x2="16" y2="14"/></svg></div><h4>Diabetes</h4><p>Blood sugar monitoring</p><a href="catalog.html" class="hc-link">Browse <i class="fas fa-arrow-right"></i></a></div>
-        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><h4>Family Planning</h4><p>Contraceptives & reproductive health</p><a href="catalog.html" class="hc-link">Browse <i class="fas fa-arrow-right"></i></a></div>
-        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg></div><h4>Sexual Health</h4><p>Confidential products & advice</p><a href="catalog.html" class="hc-link">Browse <i class="fas fa-arrow-right"></i></a></div>
-        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><h4>Telehealth</h4><p>Virtual consultations</p><a href="consultation-booking.html" class="hc-link">Book Now <i class="fas fa-arrow-right"></i></a></div>
+        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h4>Hypertension</h4><p>Blood pressure medicines and refills</p><a href="catalog.html" class="hc-link">Browse</a></div>
+        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="12" y1="12" x2="16" y2="14"/></svg></div><h4>Diabetes</h4><p>Blood glucose monitoring and medication</p><a href="catalog.html" class="hc-link">Browse</a></div>
+        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><h4>Family Planning</h4><p>Contraceptives and reproductive health</p><a href="catalog.html" class="hc-link">Browse</a></div>
+        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg></div><h4>Sexual Health</h4><p>Confidential products and pharmacist advice</p><a href="catalog.html" class="hc-link">Browse</a></div>
+        <div class="hc-card"><div class="hc-icon hc-icon--small"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><h4>Telehealth</h4><p>Scheduled phone or video consultations</p><a href="consultation-booking.html" class="hc-link">Book Now</a></div>
       </div>
     </div>
   </section>
 
   <!-- HOW IT WORKS -->
-  <section class="section" id="how-it-works">
+  <section class="section section-alt" id="how-it-works">
     <div class="container">
-      <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
-      <p class="section-subtitle" id="steps-subtitle">Four simple steps to get your medications delivered to your door.</p>
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-subtitle" id="steps-subtitle">Four steps from ordering to delivery.</p>
       <div class="steps-grid" id="steps"></div>
-    </div>
-  </section>
-
-  <!-- APP BANNER -->
-  <section class="app-banner">
-    <div class="container app-banner-inner">
-      <div>
-        <span class="eyebrow">PharmForYou Care</span>
-        <h2>Medicine, prescriptions, and pharmacist support in one place.</h2>
-        <p>Search products, manage orders, and keep your health journey simple.</p>
-      </div>
-      <a href="customer-dashboard.html" class="btn btn-light btn-lg"><i class="fas fa-user-circle"></i> My Account</a>
     </div>
   </section>
 
@@ -418,15 +389,15 @@
   <section class="newsletter-section">
     <div class="container newsletter-inner">
       <div class="newsletter-content">
-        <span class="eyebrow" style="color:rgba(255,255,255,.7)">Stay Informed</span>
-        <h2>Subscribe to our newsletter</h2>
-        <p>Get free health tips, exclusive offers, and wellness advice delivered to your inbox.</p>
+        <span class="eyebrow">Stay Informed</span>
+        <h2>Subscribe to updates</h2>
+        <p>Receive stock availability notices and seasonal health guidance by email.</p>
       </div>
       <form id="subscribe-newsletter-form" class="newsletter-form">
         <div class="newsletter-input-group">
           <input type="email" class="newsletter-input" name="subscription-email" placeholder="Enter your email address" required>
-          <button type="submit" class="btn btn-light btn-lg" id="btn-subscribe-newsletter">
-            Subscribe <i class="fas fa-paper-plane"></i>
+          <button type="submit" class="btn btn-primary" id="btn-subscribe-newsletter">
+            Subscribe
           </button>
         </div>
         <p class="newsletter-disclaimer">
@@ -473,29 +444,29 @@
   <!-- Age Restriction Consent Modal -->
   <div id="ageConsentModal" class="modal-overlay" style="display:none">
     <div class="modal" style="max-width:440px;text-align:center">
-      <div style="width:4rem;height:4rem;border-radius:1.25rem;background:var(--gradient);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem"><i class="fas fa-shield-alt"></i></div>
-      <h3 style="font-size:1.3rem;margin-bottom:.5rem">Age Restriction Consent</h3>
-      <p style="color:var(--text-muted);font-size:.92rem;margin-bottom:1.5rem">Some products on this site contain age-restricted ingredients. By proceeding, you confirm that you are <strong>18 years or older</strong>.</p>
-      <div style="display:flex;gap:.75rem;justify-content:center">
-        <button class="btn btn-primary btn-lg" onclick="acceptAgeConsent()"><i class="fas fa-check"></i> I am 18+</button>
-        <button class="btn btn-outline btn-lg" onclick="declineAgeConsent()"><i class="fas fa-times"></i> Leave</button>
+      <div style="width:48px;height:48px;border-radius:var(--radius);background:var(--color-primary-soft);margin:0 auto var(--space-4);display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:var(--text-lg)"><i class="fas fa-shield-alt"></i></div>
+      <h3 style="font-size:var(--text-lg);margin-bottom:var(--space-2)">Age Verification</h3>
+      <p style="color:var(--color-text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-6)">Some products on this site are restricted to adults. Confirm that you are 18 years or older to continue.</p>
+      <div style="display:flex;gap:var(--space-3);justify-content:center">
+        <button class="btn btn-primary" onclick="acceptAgeConsent()">I am 18 or older</button>
+        <button class="btn btn-outline" onclick="declineAgeConsent()">Leave site</button>
       </div>
     </div>
   </div>
 
   <!-- Quick View Modal -->
   <div id="quickViewModal" class="modal-overlay" style="display:none">
-    <div class="modal quick-view-modal" style="max-width:800px">
-      <button class="modal-close-btn" onclick="closeQuickView()" style="position:absolute;top:1rem;right:1rem;z-index:10;width:2rem;height:2rem;border-radius:50%;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem"><i class="fas fa-times"></i></button>
-      <div class="qv-body" style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+    <div class="modal quick-view-modal" style="max-width:760px">
+      <button class="modal-close-btn" onclick="closeQuickView()" style="position:absolute;top:16px;right:16px;z-index:10;width:32px;height:32px;border-radius:var(--radius);background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text)"><i class="fas fa-times"></i></button>
+      <div class="qv-body" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
         <div class="qv-image">
-          <div style="width:100%;aspect-ratio:1;border-radius:1.25rem;background:var(--gradient-soft);display:flex;align-items:center;justify-content:center;font-size:5rem;color:var(--primary)"><i class="fas fa-pills" id="qv-icon"></i></div>
+          <div style="width:100%;aspect-ratio:1;border-radius:var(--radius-lg);background:var(--color-primary-soft);display:flex;align-items:center;justify-content:center;font-size:3rem;color:var(--color-primary)"><i class="fas fa-pills" id="qv-icon"></i></div>
         </div>
         <div class="qv-details">
           <span class="badge" id="qv-badge">OTC</span>
-          <h2 id="qv-name" style="font-size:1.5rem;margin:.5rem 0">Product Name</h2>
-          <div id="qv-price" style="font-size:1.8rem;font-weight:900;color:var(--primary-dark)">KES 0.00</div>
-          <div id="qv-description" style="color:var(--text-muted);margin:.75rem 0;font-size:.92rem">Description</div>
+          <h2 id="qv-name" style="font-size:var(--text-xl);margin:8px 0">Product Name</h2>
+          <div id="qv-price" style="font-size:var(--text-xl);font-weight:700;color:var(--color-text)">KES 0.00</div>
+          <div id="qv-description" style="color:var(--color-text-secondary);margin:12px 0;font-size:var(--text-sm)">Description</div>
           <div id="qv-meta" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem"></div>
           <div id="qv-stock" class="product-stock stock-ok" style="margin-bottom:1rem"><i class="fas fa-check-circle"></i> In Stock</div>
           <div style="display:flex;gap:.75rem;align-items:center;margin:1.25rem 0">
@@ -544,7 +515,7 @@
       <button class="chat-close-btn" onclick="toggleChat()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-msg chat-msg--agent"><div class="chat-msg-content"><strong>👋 Welcome!</strong> Hi there! How can we help you today? You can ask about products, prescriptions, orders, or anything health-related.</div><div class="chat-msg-time">Just now</div></div>
+      <div class="chat-msg chat-msg--agent"><div class="chat-msg-content"><strong>Support</strong><br>How can we help you today? Ask about medicines, prescriptions, or your order status.</div><div class="chat-msg-time">Just now</div></div>
     </div>
     <div class="chat-input-area">
       <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendChatMsg()">
@@ -825,7 +796,7 @@
         const agentMsg = document.createElement("div");
         agentMsg.className = "chat-msg chat-msg--agent";
         const responses = ["Thank you for reaching out! A pharmacist will get back to you shortly.","Thanks for your message! In the meantime, you can browse our catalog or upload a prescription.","We've received your inquiry. For immediate help, check out our FAQ or browse products."];
-        agentMsg.innerHTML = `<div class="chat-msg-content"><strong>👋 Support</strong><br>${responses[Math.floor(Math.random() * responses.length)]}</div><div class="chat-msg-time">Just now</div>`;
+        agentMsg.innerHTML = `<div class="chat-msg-content"><strong>Support</strong><br>${responses[Math.floor(Math.random() * responses.length)]}</div><div class="chat-msg-time">Just now</div>`;
         container.appendChild(agentMsg);
         container.scrollTop = container.scrollHeight;
       }, 1200);
