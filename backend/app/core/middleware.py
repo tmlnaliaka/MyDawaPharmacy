@@ -4,17 +4,23 @@ import bleach
 import json
 
 
+import re
+
 ALLOWED_TAGS: list[str] = []
 ALLOWED_ATTRIBUTES: dict[str, list[str]] = {}
 
 
 def sanitize_text(value: str) -> str:
-    return bleach.clean(
+    if value is None:
+        return ""
+    cleaned = bleach.clean(
         value,
         tags=ALLOWED_TAGS,
         attributes=ALLOWED_ATTRIBUTES,
         strip=True,
     )
+    cleaned = re.sub(r"(?i)javascript:", "", cleaned)
+    return cleaned
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
@@ -29,7 +35,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 
-SANITIZABLE_FIELDS = {"name", "email", "notes", "description", "search"}
+SANITIZABLE_FIELDS = {"name", "notes", "description", "search"}
 
 
 class InputSanitizationMiddleware(BaseHTTPMiddleware):
