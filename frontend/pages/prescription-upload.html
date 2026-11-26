@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Prescription - PharmForYou</title>
+  <meta name="description" content="Upload your prescription and get pharmacist-verified medicines delivered.">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <!-- TOP STRIP -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <span><i class="fas fa-check-circle"></i> Licensed online pharmacy</span>
+      <span><i class="fas fa-truck"></i> Fast delivery across Nairobi</span>
+      <span><i class="fas fa-lock"></i> Secure checkout</span>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon"><i class="fas fa-plus"></i></div>
+        <span class="brand-name">PharmForYou</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalog.html">Shop</a>
+        <a href="customer-dashboard.html" class="active">My Account</a>
+        <a href="cart.html" class="nav-cart" id="cart-link">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-badge" id="cart-count">0</span>
+        </a>
+        <button id="auth-btn" class="btn-auth">Logout</button>
+      </div>
+      <button id="mobile-menu-btn" class="mobile-menu-btn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PRESCRIPTION UPLOAD SECTION -->
+  <section class="section">
+    <div class="container">
+      <div class="upload-container">
+        <div class="upload-header">
+          <div class="upload-icon"><i class="fas fa-file-prescription"></i></div>
+          <h1>Upload Your Prescription</h1>
+          <p>Submit your prescription securely and our licensed pharmacists will verify it before dispensing.</p>
+        </div>
+
+        <div class="upload-card">
+          <form id="prescription-form">
+            <div class="form-group">
+              <label class="form-label">Select Order (Optional)</label>
+              <select class="form-control" id="order-select" name="order_id">
+                <option value="">Create new order with prescription</option>
+              </select>
+              <small class="form-help">If you have an existing order, select it to attach this prescription.</small>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Prescription File *</label>
+              <div class="file-upload-area" id="file-drop-area">
+                <input type="file" id="prescription-file" name="file" accept=".jpg,.jpeg,.png,.pdf" required>
+                <div class="file-upload-content">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <p>Drag and drop your prescription here or click to browse</p>
+                  <small>Accepted formats: JPG, PNG, PDF (Max 10MB)</small>
+                </div>
+              </div>
+              <div id="file-preview" class="file-preview" style="display:none">
+                <div class="file-info">
+                  <i class="fas fa-file"></i>
+                  <span id="file-name">filename.jpg</span>
+                  <button type="button" class="btn-remove-file" id="remove-file">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Additional Notes</label>
+              <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Any special instructions for the pharmacist..."></textarea>
+            </div>
+
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              <strong>Important:</strong> Your prescription will be reviewed by a licensed pharmacist. You will receive a notification once it's verified.
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-btn">
+              <i class="fas fa-upload"></i> Upload Prescription
+            </button>
+          </form>
+        </div>
+
+        <div class="upload-steps">
+          <h3>How It Works</h3>
+          <div class="steps">
+            <div class="step">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <strong>Upload</strong>
+                <p>Submit your prescription securely</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <strong>Verify</strong>
+                <p>Pharmacist reviews your prescription</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <strong>Deliver</strong>
+                <p>Get your medicines at your doorstep</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h4><i class="fas fa-plus" style="color:var(--primary)"></i> <span class="brand-name">PharmForYou</span></h4>
+        <p>Your trusted digital healthcare partner in Kenya.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© <span id="footer-year"></span> <span class="brand-name">PharmForYou</span>. All rights reserved.</div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { getToken, getUser, clearAuth, isAuth, apiFetch, updateCartBadge, showToast } from "/js/api.js";
+
+    // Redirect if not logged in
+    if (!isAuth()) {
+      location.href = "login.html";
+    }
+
+    const authBtn = document.getElementById("auth-btn");
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const navLinks = document.querySelector(".nav-links");
+
+    mobileMenuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+
+    authBtn.textContent = "Logout";
+    authBtn.onclick = () => { 
+      clearAuth(); 
+      location.href = "index.html"; 
+    };
+
+    // File upload handling
+    const fileInput = document.getElementById("prescription-file");
+    const fileDropArea = document.getElementById("file-drop-area");
+    const filePreview = document.getElementById("file-preview");
+    const fileName = document.getElementById("file-name");
+    const removeFileBtn = document.getElementById("remove-file");
+
+    fileDropArea.addEventListener("click", () => fileInput.click());
+
+    fileDropArea.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      fileDropArea.classList.add("drag-over");
+    });
+
+    fileDropArea.addEventListener("dragleave", () => {
+      fileDropArea.classList.remove("drag-over");
+    });
+
+    fileDropArea.addEventListener("drop", (e) => {
+      e.preventDefault();
+      fileDropArea.classList.remove("drag-over");
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length) {
+        handleFileSelect(e.target.files[0]);
+      }
+    });
+
+    function handleFileSelect(file) {
+      const validTypes = ["image/jpeg", "image/png", "application/pdf"];
+      if (!validTypes.includes(file.type)) {
+        showToast("Please upload a JPG, PNG, or PDF file", "error");
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showToast("File size must be less than 10MB", "error");
+        return;
+      }
+      fileName.textContent = file.name;
+      fileDropArea.style.display = "none";
+      filePreview.style.display = "block";
+    }
+
+    removeFileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fileInput.value = "";
+      fileDropArea.style.display = "block";
+      filePreview.style.display = "none";
+    });
+
+    // Load orders for dropdown
+    async function loadOrders() {
+      try {
+        const res = await apiFetch("/orders/my-orders");
+        if (res.ok) {
+          const orders = await res.json();
+          const orderSelect = document.getElementById("order-select");
+          if (orders && orders.length > 0) {
+            orders.forEach(order => {
+              const option = document.createElement("option");
+              option.value = order.id;
+              option.textContent = `Order #${order.order_number || order.id} - ${order.status || "Pending"}`;
+              orderSelect.appendChild(option);
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load orders:", err);
+      }
+    }
+
+    // Form submission
+    document.getElementById("prescription-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submit-btn");
+      const file = fileInput.files[0];
+      
+      if (!file) {
+        showToast("Please select a file to upload", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        
+        const orderId = document.getElementById("order-select").value;
+        if (orderId) {
+          formData.append("order_id", orderId);
+        }
+
+        const res = await fetch("/api/v1/prescriptions/upload", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${getToken()}`
+          },
+          body: formData
+        });
+
+        if (res.ok) {
+          const result = await res.json();
+          showToast("Prescription uploaded successfully!", "success");
+          setTimeout(() => {
+            location.href = "customer-dashboard.html";
+          }, 1500);
+        } else {
+          const error = await res.json();
+          showToast(error.detail || "Upload failed", "error");
+        }
+      } catch (err) {
+        console.error("Upload error:", err);
+        showToast("An error occurred during upload", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Prescription';
+      }
+    });
+
+    // Initialize
+    updateCartBadge();
+    loadOrders();
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+
+  <style>
+    .upload-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .upload-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .upload-icon {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 2rem;
+      margin: 0 auto 1rem;
+    }
+    .upload-header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .upload-header p {
+      color: var(--text-muted);
+    }
+    .upload-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 2rem;
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .file-upload-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .file-upload-area:hover,
+    .file-upload-area.drag-over {
+      border-color: var(--primary);
+      background: var(--gradient-soft);
+    }
+    .file-upload-content i {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    .file-upload-content p {
+      margin: 0.5rem 0;
+      color: var(--text);
+    }
+    .file-upload-content small {
+      color: var(--text-muted);
+    }
+    .file-preview {
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .file-info i {
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+    .file-info span {
+      flex: 1;
+    }
+    .btn-remove-file {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.5rem;
+    }
+    .btn-remove-file:hover {
+      color: var(--error);
+    }
+    .upload-steps {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 2rem;
+      border: 1px solid var(--border);
+    }
+    .upload-steps h3 {
+      margin-bottom: 1.5rem;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .step-number {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: var(--gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    .step-content strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    .step-content p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    @media (max-width: 768px) {
+      .steps {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</body>
+</html>
