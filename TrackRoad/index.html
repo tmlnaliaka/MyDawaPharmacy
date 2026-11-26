@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackRoad — Thika Highway Live</title>
+  <link rel="stylesheet" href="style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="login-page">
+
+  <!-- Animated bg -->
+  <div class="hero-bg">
+    <div class="hero-overlay"></div>
+    <div class="road-light rl1"></div>
+    <div class="road-light rl2"></div>
+    <div class="road-light rl3"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <div class="brand-logo">
+        <div class="logo-sq">T</div>
+        <div class="logo-text">
+          <span class="logo-main">TRACKROAD</span>
+          <span class="logo-tag">THIKA HIGHWAY · LIVE TRACKER</span>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="#how" class="nav-link">How It Works</a>
+        <a href="#" class="nav-link" onclick="showAuth('login')">Sign In</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="ph-fill ph-traffic-signal"></i> Real-Time · Thika Road · Community Powered</div>
+      <h1 class="hero-title">Know Before<br />You Queue.</h1>
+      <p class="hero-desc">TrackRoad is a live crowdsourced vehicle tracker for Thika Road Highway. See real-time
+        matatu, bus and boda boda counts at every stage — reported by commuters like you.</p>
+      <div class="hero-actions">
+        <button class="btn-cta" onclick="showAuth('login')">GET STARTED — IT'S FREE</button>
+        <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Learn
+          More ↓</button>
+      </div>
+      <!-- Live preview pills (decorative) -->
+      <div class="hero-pills">
+        <div class="hp green"><span class="hp-dot"></span>Roysambu — 5 Matatus</div>
+        <div class="hp amber"><span class="hp-dot"></span>Githurai 44 — 2 Matatus</div>
+        <div class="hp red"><span class="hp-dot"></span>Kasarani — Empty</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="how">
+    <div class="how-inner">
+      <h2 class="how-title">How TrackRoad Works</h2>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="step-num">01</div>
+          <div class="step-icon"><i class="ph-fill ph-map-pin"></i></div>
+          <h3>Pick Your Stage</h3>
+          <p>Select from 12 stages along Thika Road, from Town CBD all the way to Thika Town.</p>
+        </div>
+        <div class="step-connector"></div>
+        <div class="how-step">
+          <div class="step-num">02</div>
+          <div class="step-icon"><i class="ph-fill ph-eye"></i></div>
+          <h3>See Live Status</h3>
+          <p>Instantly view how many matatus, buses and motorbikes are spotted at that stage.</p>
+        </div>
+        <div class="step-connector"></div>
+        <div class="how-step">
+          <div class="step-num">03</div>
+          <div class="step-icon"><i class="ph-fill ph-broadcast"></i></div>
+          <h3>Report What You See</h3>
+          <p>Submit a sighting in 3 taps. Add comments, upvote reports, earn reporter points.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay hidden" id="authOverlay" onclick="hideAuth()">
+    <div class="auth-card" onclick="event.stopPropagation()">
+      <button class="modal-x" onclick="hideAuth()"><i class="ph ph-x"></i></button>
+
+      <div class="auth-brand">
+        <div class="logo-sq sm">T</div>
+        <span>TrackRoad</span>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tbtn active" id="tLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="tbtn" id="tReg" onclick="switchTab('reg')">Register</button>
+      </div>
+
+      <!-- Login -->
+      <form id="fLogin" class="aform" onsubmit="doLogin(event)">
+        <p class="form-hint">Welcome back! Sign in to report live updates.</p>
+        <div class="field"><label>Username</label>
+          <input type="text" id="lUser" placeholder="Enter username" required autocomplete="off" />
+        </div>
+        <div class="field"><label>Password</label>
+          <input type="password" id="lPass" placeholder="Enter password" required />
+        </div>
+        <p class="ferr" id="lErr"></p>
+        <button class="btn-auth" type="submit" id="lBtn">Sign In →</button>
+        <div class="quick-fill">
+          <span>Quick demo:</span>
+          <button type="button" onclick="qfill('admin','admin123')" class="qf admin"><i
+              class="ph-fill ph-shield-check"></i> Admin</button>
+          <button type="button" onclick="qfill('wanjiku','pass123')" class="qf"><i class="ph-fill ph-user"></i>
+            User</button>
+        </div>
+      </form>
+
+      <!-- Register -->
+      <form id="fReg" class="aform hidden" onsubmit="doRegister(event)">
+        <p class="form-hint">Join the community and help fellow commuters!</p>
+        <div class="field"><label>Username <span class="hint-sm">letters, numbers, _</span></label>
+          <input type="text" id="rUser" placeholder="Choose username" required autocomplete="off"
+            pattern="[a-zA-Z0-9_]+" title="Letters, numbers and underscore only" />
+        </div>
+        <div class="field"><label>Password <span class="hint-sm">min 6 characters</span></label>
+          <input type="password" id="rPass" placeholder="Create password" required />
+        </div>
+        <div class="field"><label>Your usual stage <span class="hint-sm">optional</span></label>
+          <select id="rStage">
+            <option value="">-- Select your stage --</option>
+            <option>Town CBD (GPO)</option>
+            <option>Pangani Stage</option>
+            <option>Muthaiga</option>
+            <option>Roysambu</option>
+            <option>Mirema</option>
+            <option>Kasarani</option>
+            <option>Githurai 44</option>
+            <option>Githurai 45</option>
+            <option>Kahawa West</option>
+            <option>Kahawa Sukari</option>
+            <option>Clay City</option>
+            <option>Ruiru</option>
+            <option>Juja</option>
+            <option>Thika Town</option>
+          </select>
+        </div>
+        <p class="ferr" id="rErr"></p>
+        <button class="btn-auth" type="submit" id="rBtn">Create Account →</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
