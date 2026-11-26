@@ -1,0 +1,112 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+from prometheus_fastapi_instrumentator import Instrumentator
+from .core.config import settings
+from .api.v1 import api_router
+from .core.middleware import SecurityHeadersMiddleware, InputSanitizationMiddleware
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+FRONTEND_DIR = BASE_DIR / "frontend"
+PAGES_DIR = FRONTEND_DIR / "pages"
+JS_DIR = FRONTEND_DIR / "js"
+CSS_DIR = FRONTEND_DIR / "css"
+COMPONENTS_DIR = FRONTEND_DIR / "components"
+
+limiter = Limiter(key_func=get_remote_address, default_limits=[f"{settings.RATE_LIMIT_PER_MINUTE}/minute"])
+
+
+def _build_cors_origins() -> list[str]:
+    raw = settings.CORS_ORIGINS
+    if not raw or raw.strip() == "*":
+        return ["*"]
+    return [o.strip() for o in raw.split(",") if o.strip()]
+
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    description="Professional Digital Pharmacy Platform - HIPAA Compliant",
+    version=settings.VERSION,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(InputSanitizationMiddleware)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_build_cors_origins(),
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+Instrumentator().instrument(app).expose(app, endpoint="/metrics")
+
+app.include_router(api_router, prefix=settings.API_V1_STR)
+
+
+@app.get("/health", response_model_exclude_none=True)
+def health_check():
+    return {"status": "healthy", "version": settings.VERSION}
+
+
+def _resolve_frontend_file(path: str) -> Path | None:
+    """Map a URL path to a file under frontend/. Returns None if not found or unsafe."""
+    path = path.strip("/")
+    if not path or ".." in path.split("/"):
+        return None
+
+    if path.startswith("pages/"):
+        path = path[6:]
+
+    if path.startswith("js/"):
+        candidate = JS_DIR / Path(path).name
+    elif path.startswith("css/"):
+        candidate = CSS_DIR / Path(path).name
+    elif path.startswith("components/"):
+        candidate = COMPONENTS_DIR / path[len("components/") :]
+    else:
+        candidate = PAGES_DIR / path
+
+    if not candidate.exists() or not candidate.is_file():
+        return None
+
+    try:
+        candidate.resolve().relative_to(FRONTEND_DIR.resolve())
+    except ValueError:
+        return None
+
+    return candidate
+
+
+def _serve_static(path: str):
+    file = _resolve_frontend_file(path)
+    if file:
+        return FileResponse(file)
+    return None
+
+
+@app.get("/", include_in_schema=False)
+async def serve_root():
+    index = PAGES_DIR / "index.html"
+    if index.exists():
+        return FileResponse(index)
+    return {"detail": "Not found"}
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+async def serve_frontend(full_path: str):
+    if full_path.startswith("api/"):
+        return {"detail": "Not found"}
+    static = _serve_static(full_path)
+    if static:
+        return static
+    return {"detail": "Not found"}
