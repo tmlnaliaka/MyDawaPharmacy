@@ -8,35 +8,32 @@
   <link rel="stylesheet" href="/css/main.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    .page-header { background: var(--gradient); padding: 2.5rem 1.5rem; }
-    .page-header h1 { color: #fff; font-size: 2rem; }
-    .page-header p { color: rgba(255,255,255,.8); margin-top: .25rem; }
-    .cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; padding: 2rem 0 3rem; }
+    .cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: var(--space-8); padding: var(--space-8) 0 var(--space-12); }
     @media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr; } }
     .cart-item-icon {
-      width: 3.2rem; height: 3.2rem; flex-shrink: 0; border-radius: .75rem;
-      background: var(--gradient); display: flex; align-items: center;
-      justify-content: center; color: #fff; font-size: 1.2rem;
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--radius);
+      background: var(--color-primary-soft); display: flex; align-items: center;
+      justify-content: center; color: var(--color-primary); font-size: var(--text-base);
     }
     .cart-item-info { flex: 1; min-width: 0; }
-    .cart-item-name { font-weight: 700; color: var(--text); margin-bottom: .15rem; }
-    .cart-item-price { font-size: .875rem; color: var(--text-muted); }
-    .cart-item-subtotal { font-weight: 800; font-size: 1.1rem; color: var(--text); white-space: nowrap; }
-    .remove-btn { color: var(--danger); font-size: .8rem; font-weight: 600; background: none; border: none; cursor: pointer; padding: .25rem 0; transition: opacity .2s; }
-    .remove-btn:hover { opacity: .7; }
-    .discount-section { margin-top: 1.25rem; }
-    .discount-row { display: flex; gap: .5rem; }
+    .cart-item-name { font-weight: 600; color: var(--color-text); margin-bottom: 2px; font-size: var(--text-sm); }
+    .cart-item-price { font-size: var(--text-xs); color: var(--color-text-muted); }
+    .cart-item-subtotal { font-weight: 700; font-size: var(--text-base); color: var(--color-text); white-space: nowrap; }
+    .remove-btn { color: var(--color-danger); font-size: var(--text-xs); font-weight: 600; background: none; border: none; cursor: pointer; padding: 4px 0; }
+    .remove-btn:hover { text-decoration: underline; }
+    .discount-section { margin-top: var(--space-4); }
+    .discount-row { display: flex; gap: var(--space-2); }
     .discount-row input { flex: 1; }
-    .summary-badge { background: var(--gradient); color: #fff; border-radius: 999px; padding: .15rem .6rem; font-size: .72rem; font-weight: 700; }
-    .checkout-btn-wrap { margin-top: 1.25rem; }
+    .summary-badge { background: var(--color-surface-alt); color: var(--color-text-secondary); border-radius: var(--radius-sm); padding: 2px 8px; font-size: var(--text-xs); font-weight: 600; }
+    .checkout-btn-wrap { margin-top: var(--space-4); }
     .rx-warning {
-      background: #fef3c7; border: 1px solid #fbbf24; border-radius: var(--radius); padding: .85rem 1rem;
-      font-size: .85rem; color: #92400e; display: flex; align-items: flex-start; gap: .65rem; margin-top: 1rem;
+      background: var(--color-warning-soft); border: 1px solid #fcd34d; border-radius: var(--radius); padding: var(--space-3);
+      font-size: var(--text-xs); color: var(--color-accent-text); display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-4);
     }
-    .rx-warning i { margin-top: .1rem; flex-shrink: 0; }
-    .item-tag { font-size: .7rem; font-weight: 700; padding: .15rem .5rem; border-radius: 999px; }
-    .item-tag-rx { background: #fef3c7; color: #92400e; }
-    .item-tag-otc { background: #d1fae5; color: #065f46; }
+    .rx-warning i { margin-top: 2px; flex-shrink: 0; }
+    .item-tag { font-size: var(--text-xs); font-weight: 600; padding: 2px 8px; border-radius: var(--radius-sm); }
+    .item-tag-rx { background: var(--color-accent-soft); color: var(--color-accent-text); }
+    .item-tag-otc { background: var(--color-success-soft); color: var(--color-success); }
   </style>
 </head>
 <body>
@@ -103,7 +100,7 @@
               <div class="summary-line" style="color:var(--success)"><span>Discount</span><span id="sum-discount">-KES 0.00</span></div>
             </div>
             <div class="summary-total">
-              <span>Total</span><span id="sum-total" style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">KES 0.00</span>
+              <span>Total</span><span id="sum-total">KES 0.00</span>
             </div>
 
             <!-- Discount -->
@@ -277,7 +274,7 @@
       const res = await apiFetch("/cart/apply-discount", { method: "POST", body: JSON.stringify({ code }) });
       if (res.ok) {
         const data = await res.json();
-        msgEl.textContent = `✓ Discount applied! Saving ${fmt(data.discount_amount)}`;
+        msgEl.textContent = `Discount applied. Saving ${fmt(data.discount_amount)}`;
         msgEl.style.color = "var(--success)";
         showToast("Discount applied!", "success");
         await loadCart();
