@@ -59,11 +59,11 @@ export function showToast(message, type = "info") {
   if (!container) return;
   const toast = document.createElement("div");
   const colors = {
-    success: "bg-emerald-600",
-    error: "bg-rose-600",
-    info: "bg-sky-600",
+    success: "bg-emerald-700",
+    error: "bg-red-700",
+    info: "bg-slate-900",
   };
-  toast.className = `fixed bottom-4 right-4 z-50 ${colors[type] || colors.info} text-white px-5 py-3 rounded-xl shadow-lg`;
+  toast.className = `fixed bottom-4 right-4 z-50 ${colors[type] || colors.info} text-white px-4 py-3 rounded-lg shadow-sm text-sm font-medium`;
   toast.textContent = message;
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3000);
