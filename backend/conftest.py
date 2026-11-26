@@ -2,6 +2,7 @@ import sys
 import os
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import sessionmaker, Session
 from fastapi.testclient import TestClient
 from decimal import Decimal
@@ -12,10 +13,15 @@ from app.db.base import Base
 from app.models.models import User, Role, Product, Category, Inventory, CartItem, Order, OrderItem, Payment
 from app.main import app as fastapi_app
 from app.core.config import settings
+from app.api.v1.endpoints.auth import get_password_hash
 
 TEST_DATABASE_URL = "sqlite:///:memory:"
 
-engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(
+    TEST_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
@@ -34,9 +40,16 @@ fastapi_app.dependency_overrides[_orig_get_db] = override_get_db
 @pytest.fixture(autouse=True)
 def setup_test_db():
     Base.metadata.create_all(bind=engine)
+    db = TestingSessionLocal()
+    try:
+        for r in ["customer", "pharmacist", "admin"]:
+            if not db.query(Role).filter(Role.name == r).first():
+                db.add(Role(name=r, description=f"{r} role"))
+        db.commit()
+    finally:
+        db.close()
     yield
     Base.metadata.drop_all(bind=engine)
-    engine.dispose()
 
 
 @pytest.fixture
@@ -68,7 +81,7 @@ def test_user(db: Session) -> User:
     if not user:
         user = User(
             email="test@example.com",
-            hashed_password="$2b$12$test_hashed_password",
+            hashed_password=get_password_hash("securepass123"),
             full_name="Test User",
             phone="123456789",
             is_active=True,
@@ -89,7 +102,7 @@ def test_pharmacist(db: Session) -> User:
     if not user:
         user = User(
             email="pharmacist@example.com",
-            hashed_password="$2b$12$test_hashed_pharmacist",
+            hashed_password=get_password_hash("pharmacistpass"),
             full_name="Dr. Pharmacist",
             phone="987654321",
             is_active=True,
@@ -108,7 +121,7 @@ def test_pharmacist(db: Session) -> User:
 def auth_headers(client, test_user: User) -> dict:
     response = client.post(
         "/api/v1/auth/login",
-        json={"email": test_user.email, "password": "testpass"},
+        json={"email": test_user.email, "password": "securepass123"},
     )
     token = response.json().get("access_token", "")
     return {"Authorization": f"Bearer {token}"}
