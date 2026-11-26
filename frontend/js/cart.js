@@ -12,8 +12,8 @@ export function showToast(message: string, type: "success" | "error" | "info" = 
   const container = document.getElementById("toast-container");
   if (!container) return;
   const toast = document.createElement("div");
-  toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white z-50 animate-bounce ${
-    type === "success" ? "bg-green-600" : type === "error" ? "bg-red-600" : "bg-sky-600"
+  toast.className = `fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-sm text-white z-50 text-sm font-medium ${
+    type === "success" ? "bg-emerald-700" : type === "error" ? "bg-red-700" : "bg-slate-900"
   }`;
   toast.textContent = message;
   container.appendChild(toast);
