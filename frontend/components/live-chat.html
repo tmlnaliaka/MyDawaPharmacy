@@ -27,7 +27,7 @@
   <div class="chat-messages" id="chatMessages">
     <div class="chat-msg chat-msg--agent">
       <div class="chat-msg-content">
-        <strong>👋 Welcome!</strong> Hi there! How can we help you today? You can ask about products, prescriptions, orders, or anything health-related.
+        <strong>Support</strong><br>How can we help you today? Ask about medicines, prescriptions, or your order status.
       </div>
       <div class="chat-msg-time">Just now</div>
     </div>
@@ -42,78 +42,74 @@
 
 <style>
 .chat-launcher {
-  position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 500;
-  width: 3.5rem; height: 3.5rem; border-radius: 50%;
-  background: var(--gradient); color: #fff; border: none;
+  position: fixed; bottom: var(--space-6); right: var(--space-6); z-index: 500;
+  width: 48px; height: 48px; border-radius: var(--radius-full);
+  background: var(--color-primary); color: var(--color-surface); border: none;
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.4rem; cursor: pointer; box-shadow: 0 8px 24px rgba(0,166,81,.35);
-  transition: all .2s; animation: chatLauncherPulse 2s infinite;
+  cursor: pointer; box-shadow: var(--shadow-md);
 }
-.chat-launcher:hover { transform: scale(1.1); }
-@keyframes chatLauncherPulse { 0%,100%{box-shadow:0 8px 24px rgba(0,166,81,.35)} 50%{box-shadow:0 8px 32px rgba(0,166,81,.55)} }
+.chat-launcher:hover { background: var(--color-primary-hover); }
 
 .chat-panel {
-  position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 501;
-  width: 360px; max-width: calc(100vw - 3rem);
-  background: #fff; border-radius: 1.25rem; box-shadow: 0 20px 60px rgba(0,0,0,.2);
-  border: 1px solid var(--border); overflow: hidden;
+  position: fixed; bottom: var(--space-6); right: var(--space-6); z-index: 501;
+  width: 340px; max-width: calc(100vw - 32px);
+  background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border); overflow: hidden;
   display: none; flex-direction: column;
-  animation: chatSlideUp .3s ease;
 }
 .chat-panel.open { display: flex; }
-@keyframes chatSlideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
 
 .chat-header {
   display: flex; align-items: center; justify-content: space-between;
-  background: var(--gradient); padding: .9rem 1rem; color: #fff;
+  background: var(--color-ink); padding: var(--space-3) var(--space-4); color: var(--color-text-on-dark);
 }
-.chat-header-info { display: flex; align-items: center; gap: .65rem; }
+.chat-header-info { display: flex; align-items: center; gap: var(--space-2); }
 .chat-avatar {
-  width: 2.2rem; height: 2.2rem; border-radius: 50%;
-  background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: var(--radius-full);
+  background: var(--color-ink-subtle); display: flex; align-items: center; justify-content: center;
 }
-.chat-agent { font-weight: 800; font-size: .9rem; }
-.chat-status { font-size: .72rem; opacity: .8; display: flex; align-items: center; gap: .3rem; }
-.chat-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #86efac; display: inline-block; }
-.chat-close-btn { width: 2rem; height: 2rem; border-radius: 50%; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; color: #fff; }
+.chat-agent { font-weight: 600; font-size: var(--text-sm); }
+.chat-status { font-size: var(--text-xs); color: var(--color-text-on-dark-muted); display: flex; align-items: center; gap: var(--space-1); }
+.chat-status::before { content: ''; width: 6px; height: 6px; border-radius: var(--radius-full); background: #4ade80; display: inline-block; }
+.chat-close-btn { width: 28px; height: 28px; border-radius: var(--radius); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; color: var(--color-text-on-dark); }
+.chat-close-btn:hover { background: var(--color-ink-subtle); }
 .chat-messages {
-  padding: 1rem; max-height: 320px; overflow-y: auto;
-  display: flex; flex-direction: column; gap: .65rem;
+  padding: var(--space-4); max-height: 300px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--space-3);
 }
 .chat-msg { max-width: 85%; }
 .chat-msg--agent { align-self: flex-start; }
 .chat-msg--user { align-self: flex-end; }
 .chat-msg-content {
-  padding: .65rem .85rem; border-radius: 1rem; font-size: .85rem;
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius); font-size: var(--text-sm);
   line-height: 1.45;
 }
 .chat-msg--agent .chat-msg-content {
-  background: var(--primary-soft); color: var(--text);
-  border-bottom-left-radius: .25rem;
+  background: var(--color-surface-alt); color: var(--color-text);
 }
 .chat-msg--user .chat-msg-content {
-  background: var(--gradient); color: #fff;
-  border-bottom-right-radius: .25rem;
+  background: var(--color-primary); color: var(--color-surface);
 }
-.chat-msg-time { font-size: .65rem; color: var(--text-muted); margin-top: .2rem; padding: 0 .25rem; }
+.chat-msg-time { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
 .chat-input-area {
-  display: flex; align-items: center; gap: .5rem;
-  padding: .75rem; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-3); border-top: 1px solid var(--color-border);
 }
 .chat-input {
-  flex: 1; padding: .65rem .9rem; border: 2px solid var(--border);
-  border-radius: 999px; font-size: .85rem; outline: none; font-family: inherit;
+  flex: 1; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius); font-size: var(--text-sm); outline: none; font-family: inherit;
 }
-.chat-input:focus { border-color: var(--primary); }
+.chat-input:focus { border-color: var(--color-primary); }
 .chat-send-btn {
-  width: 2.5rem; height: 2.5rem; border-radius: 50%;
-  background: var(--gradient); color: #fff; border: none;
+  width: 36px; height: 36px; border-radius: var(--radius);
+  background: var(--color-primary); color: var(--color-surface); border: none;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; flex-shrink: 0;
 }
+.chat-send-btn:hover { background: var(--color-primary-hover); }
 
 @media (max-width: 640px) {
-  .chat-panel { left: .75rem; right: .75rem; width: auto; }
+  .chat-panel { left: var(--space-3); right: var(--space-3); width: auto; }
 }
 </style>
 
@@ -151,7 +147,7 @@ function sendChatMsg() {
       "Thanks for your message! In the meantime, you can browse our catalog or upload a prescription.",
       "We've received your inquiry. For immediate help, check out our FAQ or browse products."
     ];
-    agentMsg.innerHTML = `<div class="chat-msg-content"><strong>👋 Support</strong><br>${responses[Math.floor(Math.random() * responses.length)]}</div><div class="chat-msg-time">Just now</div>`;
+    agentMsg.innerHTML = `<div class="chat-msg-content"><strong>Support</strong><br>${responses[Math.floor(Math.random() * responses.length)]}</div><div class="chat-msg-time">Just now</div>`;
     container.appendChild(agentMsg);
     container.scrollTop = container.scrollHeight;
   }, 1200);
