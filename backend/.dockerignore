@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.git
+.gitignore
+.pytest_cache
+*.db
+uploads/prescriptions/
+*.sqlite3
+node_modules/
+.kilo/
+.kilocode/
+.qodo/
