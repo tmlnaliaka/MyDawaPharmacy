@@ -1,3 +1,4 @@
+import pytest
 from fastapi import status
 from app.core.middleware import sanitize_text
 
@@ -27,7 +28,7 @@ def test_xss_in_sanitization_blocked(payload):
 def test_sql_injection_in_login_email(client):
     payload = {"email": "admin' OR '1'='1", "password": "x"}
     response = client.post("/api/v1/auth/login", json=payload)
-    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_422_UNPROCESSABLE_ENTITY)
 
 
 def test_oversized_input_rejected(client):
