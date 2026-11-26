@@ -1,20 +1,16 @@
 <!-- Age Restriction Consent Modal -->
 <div id="ageConsentModal" class="modal-overlay" style="display:none">
   <div class="modal" style="max-width:440px;text-align:center">
-    <div style="width:4rem;height:4rem;border-radius:1.25rem;background:var(--gradient);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem">
+    <div style="width:48px;height:48px;border-radius:var(--radius);background:var(--color-primary-soft);margin:0 auto var(--space-4);display:flex;align-items:center;justify-content:center;color:var(--color-primary);font-size:var(--text-lg)">
       <i class="fas fa-shield-alt"></i>
     </div>
-    <h3 style="font-size:1.3rem;margin-bottom:.5rem">Age Restriction Consent</h3>
-    <p style="color:var(--text-muted);font-size:.92rem;margin-bottom:1.5rem">
-      Some products on this site contain age-restricted ingredients. By proceeding, you confirm that you are <strong>18 years or older</strong>.
+    <h3 style="font-size:var(--text-lg);margin-bottom:var(--space-2)">Age Verification</h3>
+    <p style="color:var(--color-text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-6)">
+      Some products on this site are restricted to adults. Confirm that you are 18 years or older to continue.
     </p>
-    <div style="display:flex;gap:.75rem;justify-content:center">
-      <button class="btn btn-primary btn-lg" onclick="acceptAgeConsent()">
-        <i class="fas fa-check"></i> I am 18+
-      </button>
-      <button class="btn btn-outline btn-lg" onclick="declineAgeConsent()">
-        <i class="fas fa-times"></i> Leave
-      </button>
+    <div style="display:flex;gap:var(--space-3);justify-content:center">
+      <button class="btn btn-primary" onclick="acceptAgeConsent()">I am 18 or older</button>
+      <button class="btn btn-outline" onclick="declineAgeConsent()">Leave site</button>
     </div>
   </div>
 </div>
