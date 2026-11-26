@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Catalog – PharmForYou</title>
+  <meta name="description" content="Browse our full catalog of OTC and prescription medications. Search, filter by category, and add to cart instantly.">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .catalog-header {
+      background: var(--gradient);
+      padding: 3rem 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .catalog-header::before {
+      content:''; position:absolute; inset:0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='25' fill='none' stroke='rgba(255,255,255,.05)' stroke-width='1'/%3E%3C/svg%3E") repeat;
+    }
+    .catalog-header-inner { max-width: 1280px; margin: 0 auto; position: relative; z-index: 1; }
+    .catalog-header h1 { color: #fff; font-size: 2.2rem; margin-bottom: .5rem; }
+    .catalog-header p { color: rgba(255,255,255,.85); font-size: 1rem; }
+    .search-bar {
+      display: flex; gap: .75rem; flex-wrap: wrap;
+      background: rgba(255,255,255,.15); backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg); padding: .75rem;
+      border: 1px solid rgba(255,255,255,.2); margin-top: 1.5rem;
+    }
+    .search-bar input, .search-bar select {
+      background: rgba(255,255,255,.9); border: none; flex: 1; min-width: 180px;
+      padding: .7rem 1rem; border-radius: var(--radius); font-size: .9rem; font-family: inherit;
+      outline: none; color: var(--text);
+    }
+    .search-bar input::placeholder { color: #94a3b8; }
+    .search-bar button {
+      background: #fff; color: var(--primary); border: none;
+      padding: .7rem 1.5rem; border-radius: var(--radius); font-weight: 700; font-size: .9rem; cursor: pointer; transition: all .2s;
+    }
+    .search-bar button:hover { background: var(--primary); color: #fff; }
+    .catalog-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      flex-wrap: wrap; padding: 1.25rem 0;
+    }
+    .results-info { font-size: .875rem; color: var(--text-muted); font-weight: 500; }
+    .sort-select {
+      padding: .5rem .9rem; border: 2px solid var(--border); border-radius: var(--radius);
+      font-size: .85rem; font-family: inherit; background: var(--surface); cursor: pointer; outline: none;
+    }
+    .sort-select:focus { border-color: var(--primary); }
+    .category-chips { display: flex; gap: .5rem; flex-wrap: wrap; padding: 1rem 0; }
+    .chip {
+      padding: .4rem 1rem; border-radius: 999px; font-size: .8rem; font-weight: 600;
+      background: var(--surface); border: 2px solid var(--border); color: var(--text-muted);
+      cursor: pointer; transition: all .2s;
+    }
+    .chip.active, .chip:hover { background: var(--gradient); color: #fff; border-color: transparent; }
+    .product-stock {
+      font-size: .75rem; font-weight: 600; display: flex; align-items: center; gap: .3rem;
+    }
+    .stock-ok { color: var(--success); }
+    .stock-low { color: var(--warning); }
+    .stock-out { color: var(--danger); }
+    #no-results { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon"><i class="fas fa-pills"></i></div>
+        PharmForYou
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalog.html" class="active">Products</a>
+        <a href="cart.html" class="nav-cart">
+          <i class="fas fa-shopping-cart" style="font-size:1.2rem"></i>
+          <span class="cart-badge" id="cart-count">0</span>
+        </a>
+        <button id="auth-btn" class="btn-auth">Login / Register</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CATALOG HEADER -->
+  <div class="catalog-header">
+    <div class="catalog-header-inner">
+      <h1><i class="fas fa-store" style="font-size:1.8rem;opacity:.9"></i> Product Catalog</h1>
+      <p>Browse our wide selection of quality medications and wellness products.</p>
+      <div class="search-bar">
+        <input type="search" id="search-input" placeholder="Search medications, brands…">
+        <select id="sort-select" class="sort-select" style="background:rgba(255,255,255,.9);border:none">
+          <option value="">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name">Name: A–Z</option>
+        </select>
+        <button id="search-btn"><i class="fas fa-search"></i> Search</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container" style="padding-top:1.5rem;padding-bottom:3rem">
+    <!-- Category Chips -->
+    <div class="category-chips" id="category-chips">
+      <span class="chip active" data-cat="">All</span>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="catalog-toolbar">
+      <div class="results-info" id="results-info">Loading products…</div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-grid" class="product-grid">
+      <div class="skeleton" style="height:260px;border-radius:1rem"></div>
+      <div class="skeleton" style="height:260px;border-radius:1rem"></div>
+      <div class="skeleton" style="height:260px;border-radius:1rem"></div>
+      <div class="skeleton" style="height:260px;border-radius:1rem"></div>
+      <div class="skeleton" style="height:260px;border-radius:1rem"></div>
+      <div class="skeleton" style="height:260px;border-radius:1rem"></div>
+    </div>
+
+    <!-- No results -->
+    <div id="no-results" class="empty-state" style="display:none">
+      <div class="empty-state-icon"><i class="fas fa-search"></i></div>
+      <h3>No products found</h3>
+      <p>Try adjusting your search or selecting a different category.</p>
+      <button class="btn btn-primary" onclick="clearFilters()">Clear Filters</button>
+    </div>
+
+    <!-- Auth required -->
+    <div id="auth-required" class="empty-state" style="display:none">
+      <div class="empty-state-icon"><i class="fas fa-lock"></i></div>
+      <h3>Login Required</h3>
+      <p>Please log in to browse our product catalog.</p>
+      <a href="login.html" class="btn btn-primary btn-lg">Login / Register</a>
+    </div>
+  </main>
+
+  <!-- Add-to-Cart Drawer / Confirmation -->
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { getToken, getUser, isAuth, clearAuth, apiFetch, updateCartBadge, showToast, escapeHtml, fmt } from "/js/api.js";
+
+    const grid = document.getElementById("product-grid");
+    const noResults = document.getElementById("no-results");
+    const authReq = document.getElementById("auth-required");
+    const resultsInfo = document.getElementById("results-info");
+    const searchInput = document.getElementById("search-input");
+    const sortSelect = document.getElementById("sort-select");
+    const categoryChips = document.getElementById("category-chips");
+    const authBtn = document.getElementById("auth-btn");
+
+    let allProducts = [];
+    let selectedCategory = "";
+    let searchQuery = "";
+    let sortMode = "";
+
+    // Auth btn
+    function updateAuthBtn() {
+      const user = getUser();
+      if (isAuth() && user) {
+        authBtn.textContent = `Logout (${user.full_name?.split(" ")[0] || "User"})`;
+        authBtn.onclick = () => { clearAuth(); location.reload(); };
+      } else {
+        authBtn.textContent = "Login / Register";
+        authBtn.onclick = () => location.href = "login.html";
+      }
+    }
+
+    // Cart badge
+    async function initBadge() {
+      await updateCartBadge();
+      const badge = document.getElementById("cart-count");
+      const n = parseInt(badge.textContent) || 0;
+      if (n > 0) badge.classList.add("show");
+    }
+
+    // Load categories
+    async function loadCategories() {
+      try {
+        const res = await apiFetch("/products/categories/");
+        if (!res.ok) return;
+        const cats = await res.json();
+        categoryChips.innerHTML = `<span class="chip active" data-cat="">All</span>` +
+          cats.map(c => `<span class="chip" data-cat="${escapeHtml(c.name)}">${escapeHtml(c.name)}</span>`).join("");
+        categoryChips.querySelectorAll(".chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            categoryChips.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            selectedCategory = chip.dataset.cat;
+            renderFiltered();
+          });
+        });
+      } catch {}
+    }
+
+    // Fetch all products
+    async function fetchProducts() {
+      try {
+        grid.innerHTML = [1,2,3,4,5,6].map(() => `<div class="skeleton" style="height:260px;border-radius:1rem"></div>`).join("");
+        noResults.style.display = "none";
+        authReq.style.display = "none";
+
+        const res = await apiFetch("/products/?limit=200");
+        if (res.status === 401) { grid.innerHTML = ""; authReq.style.display = "block"; return; }
+        if (!res.ok) throw new Error("Failed");
+        allProducts = await res.json();
+        renderFiltered();
+      } catch {
+        grid.innerHTML = "";
+        authReq.style.display = "block";
+      }
+    }
+
+    function renderFiltered() {
+      let filtered = allProducts.filter(p => {
+        const matchCat = !selectedCategory || (p.category_name && p.category_name.toLowerCase().includes(selectedCategory.toLowerCase()));
+        const matchSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()) || (p.description || "").toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      // Sort
+      if (sortMode === "price-asc") filtered.sort((a,b) => a.price - b.price);
+      else if (sortMode === "price-desc") filtered.sort((a,b) => b.price - a.price);
+      else if (sortMode === "name") filtered.sort((a,b) => a.name.localeCompare(b.name));
+
+      resultsInfo.textContent = `${filtered.length} product${filtered.length !== 1 ? "s" : ""} found`;
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        noResults.style.display = "block";
+        return;
+      }
+      noResults.style.display = "none";
+
+      grid.innerHTML = filtered.map(p => {
+        const inv = p.inventory || {};
+        const avail = (inv.quantity_on_hand || 0) - (inv.reserved_quantity || 0);
+        const stockClass = avail <= 0 ? "stock-out" : avail <= (inv.reorder_level || 5) ? "stock-low" : "stock-ok";
+        const stockText = avail <= 0 ? "Out of Stock" : avail <= (inv.reorder_level || 5) ? `Low Stock (${avail})` : `In Stock (${avail})`;
+        const stockIcon = avail <= 0 ? "fa-times-circle" : avail <= (inv.reorder_level || 5) ? "fa-exclamation-circle" : "fa-check-circle";
+        return `
+          <div class="product-card" data-id="${p.id}">
+            <div class="product-top">
+              <div style="display:flex;align-items:flex-start;gap:.75rem;flex:1;min-width:0">
+                <div style="width:2.8rem;height:2.8rem;border-radius:.6rem;background:var(--gradient);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;flex-shrink:0">
+                  <i class="fas fa-pills"></i>
+                </div>
+                <div style="min-width:0">
+                  <div class="product-name" style="margin:0;font-size:.95rem">${escapeHtml(p.name)}</div>
+                  ${p.sku ? `<div style="font-size:.7rem;color:var(--text-muted);margin-top:.1rem">SKU: ${escapeHtml(p.sku)}</div>` : ""}
+                </div>
+              </div>
+              <span class="badge ${p.is_prescription_required ? "badge-rx" : "badge-otc"}">${p.is_prescription_required ? "Rx" : "OTC"}</span>
+            </div>
+            <div class="product-body">
+              <p class="product-desc">${escapeHtml(p.description || "Quality pharmaceutical product.")}</p>
+              ${p.dosage_form || p.strength ? `
+                <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem">
+                  ${p.dosage_form ? `<span class="badge badge-info">${escapeHtml(p.dosage_form)}</span>` : ""}
+                  ${p.strength ? `<span class="badge badge-info">${escapeHtml(p.strength)}</span>` : ""}
+                </div>
+              ` : ""}
+              <div class="product-stock ${stockClass}" style="margin-bottom:.75rem">
+                <i class="fas ${stockIcon}"></i> ${stockText}
+              </div>
+              <div class="product-footer">
+                <span class="product-price">${fmt(p.price)}</span>
+                <button class="btn btn-primary btn-sm add-to-cart" data-id="${p.id}" ${avail <= 0 ? "disabled" : ""}>
+                  <i class="fas fa-cart-plus"></i> ${avail <= 0 ? "Sold Out" : "Add"}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Add to cart
+    grid.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".add-to-cart");
+      if (!btn) return;
+      if (!isAuth()) { location.href = "login.html"; return; }
+      const pid = Number(btn.dataset.id);
+      btn.disabled = true;
+      const origHTML = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      try {
+        const res = await apiFetch("/cart/items", { method: "POST", body: JSON.stringify({ product_id: pid, quantity: 1 }) });
+        if (!res.ok) { const j = await res.json(); throw new Error(j.detail || "Error"); }
+        showToast("Added to cart!", "success");
+        await updateCartBadge();
+        const badge = document.getElementById("cart-count");
+        const n = parseInt(badge.textContent) || 0;
+        if (n > 0) badge.classList.add("show");
+        btn.innerHTML = '<i class="fas fa-check"></i> Added';
+        setTimeout(() => { btn.disabled = false; btn.innerHTML = origHTML; }, 1500);
+      } catch (err) {
+        showToast(err.message || "Failed to add", "error");
+        btn.disabled = false; btn.innerHTML = origHTML;
+      }
+    });
+
+    // Filters
+    searchInput.addEventListener("input", () => { searchQuery = searchInput.value.trim(); renderFiltered(); });
+    sortSelect.addEventListener("change", () => { sortMode = sortSelect.value; renderFiltered(); });
+    document.getElementById("search-btn").addEventListener("click", () => { searchQuery = searchInput.value.trim(); renderFiltered(); });
+
+    window.clearFilters = () => {
+      searchInput.value = ""; searchQuery = ""; sortMode = ""; selectedCategory = "";
+      sortSelect.value = "";
+      categoryChips.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      categoryChips.querySelector('[data-cat=""]').classList.add("active");
+      renderFiltered();
+    };
+
+    // Init
+    updateAuthBtn();
+    initBadge();
+
+    if (!isAuth()) {
+      grid.innerHTML = "";
+      authReq.style.display = "block";
+      resultsInfo.textContent = "";
+    } else {
+      loadCategories();
+      fetchProducts();
+    }
+  </script>
+</body>
+</html>
