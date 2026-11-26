@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – PharmForYou</title>
+  <meta name="description" content="Sign in to PharmForYou to order medications and manage your prescriptions.">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .auth-illustration {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; padding: 2rem; text-align: center;
+    }
+    .auth-illustration h2 { font-size: 1.8rem; margin-bottom: .75rem; }
+    .auth-illustration p { opacity: .85; max-width: 280px; font-size: .9rem; }
+    .auth-features { list-style: none; margin-top: 1.5rem; display: flex; flex-direction: column; gap: .65rem; text-align: left; }
+    .auth-features li { display: flex; align-items: center; gap: .65rem; font-size: .875rem; }
+    .auth-features li i { width: 1.5rem; height: 1.5rem; background: rgba(255,255,255,.15); border-radius: .4rem; display: flex; align-items: center; justify-content: center; font-size: .75rem; flex-shrink: 0; }
+    @media (min-width: 900px) {
+      .auth-wrap { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+      .auth-left { background: var(--gradient); display: flex; align-items: center; justify-content: center; }
+      .auth-right { display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 3rem; }
+      .auth-page { display: none; }
+    }
+    @media (max-width: 899px) {
+      .auth-wrap { display: none; }
+      .auth-page { display: flex; }
+    }
+    .form-row { display: grid; gap: 1rem; }
+    .input-icon { position: relative; }
+    .input-icon i { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .input-icon .form-control { padding-left: 2.6rem; }
+    .input-icon.right i { left: auto; right: .9rem; cursor: pointer; }
+    .divider { text-align: center; position: relative; color: var(--text-muted); font-size: .8rem; margin: 1rem 0; }
+    .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--border); }
+    .divider::before { left: 0; } .divider::after { right: 0; }
+    .demo-box { background: var(--gradient-soft); border-radius: var(--radius); padding: .9rem 1rem; font-size: .8rem; }
+    .demo-row { display: flex; justify-content: space-between; }
+    .demo-chip { background: var(--surface); border-radius: var(--radius); padding: .35rem .75rem; font-size: .8rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); transition: all .15s; }
+    .demo-chip:hover { border-color: var(--primary); color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <!-- Wide screen split layout -->
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-illustration">
+        <div style="font-size:4rem;margin-bottom:1rem"><i class="fas fa-pills"></i></div>
+        <h2>PharmForYou</h2>
+        <p>Your trusted digital pharmacy platform with licensed pharmacist verification.</p>
+        <ul class="auth-features">
+          <li><i class="fas fa-shield-alt"></i> HIPAA-compliant & secure</li>
+          <li><i class="fas fa-user-md"></i> Licensed pharmacist verified</li>
+          <li><i class="fas fa-truck"></i> Fast nationwide delivery</li>
+          <li><i class="fas fa-clock"></i> 24/7 support available</li>
+        </ul>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div style="width:100%;max-width:420px">
+        <div style="margin-bottom:2rem">
+          <a href="index.html" style="display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.2rem;color:var(--text)">
+            <div class="logo-icon" style="width:2rem;height:2rem;border-radius:.4rem;background:var(--gradient);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem"><i class="fas fa-pills"></i></div>
+            PharmForYou
+          </a>
+        </div>
+        <div id="form-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile / fallback -->
+  <div class="auth-page">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <div class="logo-icon" style="width:3rem;height:3rem;border-radius:.75rem;background:var(--gradient);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;margin:0 auto .75rem"><i class="fas fa-pills"></i></div>
+        <h1 style="font-size:1.6rem">PharmForYou</h1>
+        <p style="color:var(--text-muted);font-size:.875rem;margin-top:.25rem">Welcome back! Sign in to continue.</p>
+      </div>
+      <div id="form-container-mobile"></div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { setToken, setUser, isAuth, fetchAndCacheUser, showToast, escapeHtml } from "/js/api.js";
+    const API_BASE = "/api/v1";
+
+    // Redirect if already logged in
+    if (isAuth()) location.href = "index.html";
+
+    function buildLoginHTML(id) {
+      return `
+        <div class="tab-bar" style="margin-bottom:1.5rem">
+          <button class="tab-btn active" id="tab-customer-${id}">Customer</button>
+          <button class="tab-btn" id="tab-pharmacist-${id}">Pharmacist</button>
+          <button class="tab-btn" id="tab-admin-${id}">Admin</button>
+        </div>
+
+        <div class="demo-box" style="margin-bottom:1rem">
+          <div style="font-weight:700;font-size:.8rem;margin-bottom:.5rem;color:var(--text-muted)">DEMO CREDENTIALS</div>
+          <div class="demo-row" style="gap:.5rem;flex-wrap:wrap">
+            <button class="demo-chip" id="fill-customer-${id}">👤 Customer</button>
+            <button class="demo-chip" id="fill-pharma-${id}">🔬 Pharmacist</button>
+            <button class="demo-chip" id="fill-admin-${id}">🛡️ Admin</button>
+          </div>
+        </div>
+
+        <form id="login-form-${id}">
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div class="form-group">
+              <label class="form-label" for="email-${id}">Email Address</label>
+              <div class="input-icon">
+                <i class="fas fa-envelope"></i>
+                <input class="form-control" id="email-${id}" type="email" placeholder="you@example.com" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pw-${id}">Password</label>
+              <div class="input-icon right">
+                <i class="fas fa-lock"></i>
+                <input class="form-control" id="pw-${id}" type="password" placeholder="••••••••" required style="padding-right:2.6rem">
+                <i class="fas fa-eye" id="toggle-pw-${id}" style="right:.9rem;left:auto"></i>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="login-submit-${id}" style="margin-top:.5rem">
+              <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+          </div>
+        </form>
+
+        <div class="divider">or</div>
+        <div style="text-align:center;font-size:.875rem;color:var(--text-muted)">
+          Don't have an account?
+          <a href="#" id="show-register-${id}" style="color:var(--primary);font-weight:700">Register</a>
+        </div>
+      `;
+    }
+
+    function buildRegisterHTML(id) {
+      return `
+        <div style="margin-bottom:1.5rem">
+          <h2 style="font-size:1.4rem;font-weight:800">Create Account</h2>
+          <p style="color:var(--text-muted);font-size:.875rem;margin-top:.25rem">Join thousands of customers.</p>
+        </div>
+        <form id="reg-form-${id}">
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <div class="input-icon">
+                <i class="fas fa-user"></i>
+                <input class="form-control" id="rname-${id}" type="text" placeholder="John Doe" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <div class="input-icon">
+                <i class="fas fa-envelope"></i>
+                <input class="form-control" id="remail-${id}" type="email" placeholder="you@example.com" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone (optional)</label>
+              <div class="input-icon">
+                <i class="fas fa-phone"></i>
+                <input class="form-control" id="rphone-${id}" type="tel" placeholder="+254 700 000 000">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <div class="input-icon">
+                <i class="fas fa-lock"></i>
+                <input class="form-control" id="rpw-${id}" type="password" placeholder="Min. 8 characters" required minlength="8">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="reg-submit-${id}">
+              <i class="fas fa-user-plus"></i> Create Account
+            </button>
+          </div>
+        </form>
+        <div class="divider">or</div>
+        <div style="text-align:center;font-size:.875rem">
+          Already have an account?
+          <a href="#" id="show-login-${id}" style="color:var(--primary);font-weight:700">Sign In</a>
+        </div>
+      `;
+    }
+
+    async function errorText(res) {
+      try { return (await res.json()).detail || "Error"; } catch { return "Error"; }
+    }
+
+    async function doLogin(email, password, submitBtn) {
+      submitBtn.disabled = true; submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in…';
+      try {
+        const res = await fetch(API_BASE + "/auth/login", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        if (!res.ok) throw new Error(await errorText(res));
+        const data = await res.json();
+        setToken(data.access_token);
+        const user = await fetchAndCacheUser(data.access_token);
+        showToast("Welcome back!", "success");
+        const isAdminOrPharma = user && user.roles && user.roles.some(r => {
+          const roleName = typeof r === "string" ? r : r.name;
+          return roleName === "pharmacist" || roleName === "admin";
+        });
+        setTimeout(() => location.href = isAdminOrPharma ? "dashboard.html" : "index.html", 500);
+      } catch (err) {
+        showToast(err.message || "Login failed", "error");
+        submitBtn.disabled = false; submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+      }
+    }
+
+    function initForms(id) {
+      const container = document.getElementById(`form-container${id === "d" ? "" : "-mobile"}`);
+      container.innerHTML = buildLoginHTML(id);
+
+      // Role tabs
+      let currentRole = "customer";
+      const tabCustomer = document.getElementById(`tab-customer-${id}`);
+      const tabPharmacist = document.getElementById(`tab-pharmacist-${id}`);
+      const tabAdmin = document.getElementById(`tab-admin-${id}`);
+
+      function activateTab(role) {
+        currentRole = role;
+        [tabCustomer, tabPharmacist, tabAdmin].forEach(t => t.classList.remove("active"));
+        document.getElementById(`tab-${role}-${id}`).classList.add("active");
+      }
+      tabCustomer.onclick = () => activateTab("customer");
+      tabPharmacist.onclick = () => activateTab("pharmacist");
+      tabAdmin.onclick = () => activateTab("admin");
+
+      // Demo fill
+      document.getElementById(`fill-customer-${id}`).onclick = () => {
+        document.getElementById(`email-${id}`).value = "customer@demo.com";
+        document.getElementById(`pw-${id}`).value = "password123";
+        activateTab("customer");
+      };
+      document.getElementById(`fill-pharma-${id}`).onclick = () => {
+        document.getElementById(`email-${id}`).value = "pharmacist@demo.com";
+        document.getElementById(`pw-${id}`).value = "password123";
+        activateTab("pharmacist");
+      };
+      document.getElementById(`fill-admin-${id}`).onclick = () => {
+        document.getElementById(`email-${id}`).value = "admin@demo.com";
+        document.getElementById(`pw-${id}`).value = "password123";
+        activateTab("admin");
+      };
+
+      // Toggle password
+      document.getElementById(`toggle-pw-${id}`).onclick = () => {
+        const input = document.getElementById(`pw-${id}`);
+        input.type = input.type === "password" ? "text" : "password";
+      };
+
+      // Login submit
+      document.getElementById(`login-form-${id}`).onsubmit = async (e) => {
+        e.preventDefault();
+        await doLogin(
+          document.getElementById(`email-${id}`).value,
+          document.getElementById(`pw-${id}`).value,
+          document.getElementById(`login-submit-${id}`)
+        );
+      };
+
+      // Show register
+      document.getElementById(`show-register-${id}`).onclick = (e) => {
+        e.preventDefault();
+        container.innerHTML = buildRegisterHTML(id);
+        initRegister(id, container);
+      };
+    }
+
+    function initRegister(id, container) {
+      document.getElementById(`reg-form-${id}`).onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById(`reg-submit-${id}`);
+        btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account…';
+        const payload = {
+          full_name: document.getElementById(`rname-${id}`).value,
+          email: document.getElementById(`remail-${id}`).value,
+          password: document.getElementById(`rpw-${id}`).value,
+          phone: document.getElementById(`rphone-${id}`).value || null
+        };
+        try {
+          let res = await fetch(API_BASE + "/auth/register", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(await errorText(res));
+          // auto-login
+          res = await fetch(API_BASE + "/auth/login", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: payload.email, password: payload.password })
+          });
+          if (!res.ok) throw new Error("Auto-login failed");
+          const data = await res.json();
+          setToken(data.access_token);
+          await fetchAndCacheUser(data.access_token);
+          showToast("Account created! Welcome.", "success");
+          setTimeout(() => location.href = "index.html", 600);
+        } catch (err) {
+          showToast(err.message || "Registration failed", "error");
+          btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+        }
+      };
+      document.getElementById(`show-login-${id}`).onclick = (e) => {
+        e.preventDefault();
+        container.innerHTML = buildLoginHTML(id);
+        initForms(id);
+      };
+    }
+
+    // Initialize both instances
+    initForms("d");
+    initForms("m");
+  </script>
+</body>
+</html>
