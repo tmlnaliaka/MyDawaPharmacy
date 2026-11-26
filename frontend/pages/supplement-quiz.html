@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supplement Quiz - PharmForYou</title>
+  <meta name="description" content="Find the right supplements for your needs with our personalized quiz.">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <!-- TOP STRIP -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <span><i class="fas fa-check-circle"></i> Licensed online pharmacy</span>
+      <span><i class="fas fa-truck"></i> Fast delivery across Nairobi</span>
+      <span><i class="fas fa-lock"></i> Secure checkout</span>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon"><i class="fas fa-plus"></i></div>
+        <span class="brand-name">PharmForYou</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalog.html">Shop</a>
+        <a href="customer-dashboard.html" class="active">My Account</a>
+        <a href="cart.html" class="nav-cart" id="cart-link">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-badge" id="cart-count">0</span>
+        </a>
+        <button id="auth-btn" class="btn-auth">Logout</button>
+      </div>
+      <button id="mobile-menu-btn" class="mobile-menu-btn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SUPPLEMENT QUIZ SECTION -->
+  <section class="section">
+    <div class="container">
+      <div class="quiz-container">
+        <div class="quiz-header">
+          <div class="quiz-icon"><i class="fas fa-clipboard-list"></i></div>
+          <h1>Supplement Quiz</h1>
+          <p>Answer a few questions to get personalized supplement recommendations.</p>
+        </div>
+
+        <div class="quiz-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+          <span class="progress-text">Question <span id="current-question">1</span> of <span id="total-questions">5</span></span>
+        </div>
+
+        <div class="quiz-card" id="quiz-card">
+          <form id="quiz-form">
+            <!-- Question 1 -->
+            <div class="quiz-question" data-question="1">
+              <h3>What is your primary health goal?</h3>
+              <div class="quiz-options">
+                <label class="quiz-option">
+                  <input type="radio" name="q1" value="energy" required>
+                  <span class="option-content">
+                    <i class="fas fa-bolt"></i>
+                    <strong>Boost Energy</strong>
+                    <small>Feel more energetic throughout the day</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q1" value="immunity">
+                  <span class="option-content">
+                    <i class="fas fa-shield-alt"></i>
+                    <strong>Immune Support</strong>
+                    <small>Strengthen your immune system</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q1" value="fitness">
+                  <span class="option-content">
+                    <i class="fas fa-dumbbell"></i>
+                    <strong>Fitness & Muscle</strong>
+                    <small>Support workout performance</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q1" value="brain">
+                  <span class="option-content">
+                    <i class="fas fa-brain"></i>
+                    <strong>Brain Health</strong>
+                    <small>Improve focus and memory</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q1" value="general">
+                  <span class="option-content">
+                    <i class="fas fa-heart"></i>
+                    <strong>General Wellness</strong>
+                    <small>Overall health maintenance</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="quiz-question" data-question="2" style="display:none">
+              <h3>What is your age group?</h3>
+              <div class="quiz-options">
+                <label class="quiz-option">
+                  <input type="radio" name="q2" value="18-25" required>
+                  <span class="option-content">
+                    <strong>18-25</strong>
+                    <small>Young adult</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q2" value="26-35">
+                  <span class="option-content">
+                    <strong>26-35</strong>
+                    <small>Adult</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q2" value="36-45">
+                  <span class="option-content">
+                    <strong>36-45</strong>
+                    <small>Middle-aged</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q2" value="46-55">
+                  <span class="option-content">
+                    <strong>46-55</strong>
+                    <small>Pre-senior</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q2" value="55+">
+                  <span class="option-content">
+                    <strong>55+</strong>
+                    <small>Senior</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="quiz-question" data-question="3" style="display:none">
+              <h3>What is your gender?</h3>
+              <div class="quiz-options">
+                <label class="quiz-option">
+                  <input type="radio" name="q3" value="male" required>
+                  <span class="option-content">
+                    <i class="fas fa-mars"></i>
+                    <strong>Male</strong>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q3" value="female">
+                  <span class="option-content">
+                    <i class="fas fa-venus"></i>
+                    <strong>Female</strong>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q3" value="other">
+                  <span class="option-content">
+                    <i class="fas fa-genderless"></i>
+                    <strong>Other</strong>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="quiz-question" data-question="4" style="display:none">
+              <h3>Do you have any dietary restrictions?</h3>
+              <div class="quiz-options">
+                <label class="quiz-option">
+                  <input type="radio" name="q4" value="none" required>
+                  <span class="option-content">
+                    <i class="fas fa-check-circle"></i>
+                    <strong>None</strong>
+                    <small>No dietary restrictions</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q4" value="vegetarian">
+                  <span class="option-content">
+                    <i class="fas fa-leaf"></i>
+                    <strong>Vegetarian</strong>
+                    <small>No meat or fish</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q4" value="vegan">
+                  <span class="option-content">
+                    <i class="fas fa-seedling"></i>
+                    <strong>Vegan</strong>
+                    <small>No animal products</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q4" value="gluten-free">
+                  <span class="option-content">
+                    <i class="fas fa-bread-slice"></i>
+                    <strong>Gluten-Free</strong>
+                    <small>No gluten</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="quiz-question" data-question="5" style="display:none">
+              <h3>How active are you?</h3>
+              <div class="quiz-options">
+                <label class="quiz-option">
+                  <input type="radio" name="q5" value="sedentary" required>
+                  <span class="option-content">
+                    <i class="fas fa-couch"></i>
+                    <strong>Sedentary</strong>
+                    <small>Little to no exercise</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q5" value="light">
+                  <span class="option-content">
+                    <i class="fas fa-walking"></i>
+                    <strong>Lightly Active</strong>
+                    <small>Exercise 1-3 times/week</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q5" value="moderate">
+                  <span class="option-content">
+                    <i class="fas fa-running"></i>
+                    <strong>Moderately Active</strong>
+                    <small>Exercise 3-5 times/week</small>
+                  </span>
+                </label>
+                <label class="quiz-option">
+                  <input type="radio" name="q5" value="very">
+                  <span class="option-content">
+                    <i class="fas fa-dumbbell"></i>
+                    <strong>Very Active</strong>
+                    <small>Exercise 6+ times/week</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="quiz-results" id="quiz-results" style="display:none">
+              <div class="results-header">
+                <i class="fas fa-check-circle"></i>
+                <h3>Your Personalized Recommendations</h3>
+              </div>
+              <div class="recommendations-list" id="recommendations-list">
+                <!-- Recommendations will be inserted here -->
+              </div>
+              <div class="results-actions">
+                <a href="catalog.html" class="btn btn-primary btn-lg">
+                  <i class="fas fa-shopping-cart"></i> Shop Recommended Products
+                </a>
+                <button type="button" class="btn btn-outline btn-lg" id="retake-quiz">
+                  <i class="fas fa-redo"></i> Retake Quiz
+                </button>
+              </div>
+            </div>
+
+            <div class="quiz-navigation">
+              <button type="button" class="btn btn-outline" id="prev-btn" style="display:none">
+                <i class="fas fa-arrow-left"></i> Previous
+              </button>
+              <button type="button" class="btn btn-primary" id="next-btn">
+                Next <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h4><i class="fas fa-plus" style="color:var(--primary)"></i> <span class="brand-name">PharmForYou</span></h4>
+        <p>Your trusted digital healthcare partner in Kenya.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© <span id="footer-year"></span> <span class="brand-name">PharmForYou</span>. All rights reserved.</div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { getToken, getUser, clearAuth, isAuth, apiFetch, updateCartBadge, showToast } from "/js/api.js";
+
+    // Redirect if not logged in
+    if (!isAuth()) {
+      location.href = "login.html";
+    }
+
+    const authBtn = document.getElementById("auth-btn");
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const navLinks = document.querySelector(".nav-links");
+
+    mobileMenuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+
+    authBtn.textContent = "Logout";
+    authBtn.onclick = () => { 
+      clearAuth(); 
+      location.href = "index.html"; 
+    };
+
+    // Quiz logic
+    let currentQuestion = 1;
+    const totalQuestions = 5;
+    const answers = {};
+
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const progressFill = document.getElementById("progress-fill");
+    const currentQuestionEl = document.getElementById("current-question");
+    const totalQuestionsEl = document.getElementById("total-questions");
+
+    totalQuestionsEl.textContent = totalQuestions;
+
+    function updateProgress() {
+      const progress = ((currentQuestion - 1) / totalQuestions) * 100;
+      progressFill.style.width = progress + "%";
+      currentQuestionEl.textContent = currentQuestion;
+    }
+
+    function showQuestion(num) {
+      document.querySelectorAll(".quiz-question").forEach(q => q.style.display = "none");
+      document.querySelector(`.quiz-question[data-question="${num}"]`).style.display = "block";
+      
+      prevBtn.style.display = num === 1 ? "none" : "inline-flex";
+      nextBtn.innerHTML = num === totalQuestions ? "See Results <i class='fas fa-arrow-right'></i>" : "Next <i class='fas fa-arrow-right'></i>";
+      
+      updateProgress();
+    }
+
+    function getRecommendations() {
+      const goal = answers.q1;
+      const age = answers.q2;
+      const gender = answers.q3;
+      
+      const recommendations = {
+        energy: [
+          { name: "Vitamin B12", icon: "fa-capsules", desc: "Supports energy production and red blood cell formation" },
+          { name: "Iron", icon: "fa-tablets", desc: "Essential for oxygen transport and energy metabolism" },
+          { name: "CoQ10", icon: "fa-prescription-bottle", desc: "Supports cellular energy production" }
+        ],
+        immunity: [
+          { name: "Vitamin C", icon: "fa-lemon", desc: "Powerful antioxidant for immune support" },
+          { name: "Vitamin D3", icon: "fa-sun", desc: "Supports immune function and bone health" },
+          { name: "Zinc", icon: "fa-shield-alt", desc: "Essential for immune system function" }
+        ],
+        fitness: [
+          { name: "Whey Protein", icon: "fa-dumbbell", desc: "Supports muscle growth and recovery" },
+          { name: "Creatine", icon: "fa-bolt", desc: "Enhances strength and exercise performance" },
+          { name: "BCAAs", icon: "fa-running", desc: "Supports muscle recovery and reduces fatigue" }
+        ],
+        brain: [
+          { name: "Omega-3", icon: "fa-brain", desc: "Supports brain health and cognitive function" },
+          { name: "Ginkgo Biloba", icon: "fa-leaf", desc: "Supports memory and mental clarity" },
+          { name: "Vitamin B Complex", icon: "fa-capsules", desc: "Supports nervous system function" }
+        ],
+        general: [
+          { name: "Multivitamin", icon: "fa-pills", desc: "Comprehensive daily nutrition support" },
+          { name: "Probiotics", icon: "fa-bacteria", desc: "Supports digestive and immune health" },
+          { name: "Magnesium", icon: "fa-atom", desc: "Supports muscle and nerve function" }
+        ]
+      };
+
+      return recommendations[goal] || recommendations.general;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      const currentQuestionEl = document.querySelector(`.quiz-question[data-question="${currentQuestion}"]`);
+      const selectedOption = currentQuestionEl.querySelector(`input[name="q${currentQuestion}"]:checked`);
+      
+      if (!selectedOption) {
+        showToast("Please select an option", "error");
+        return;
+      }
+
+      answers[`q${currentQuestion}`] = selectedOption.value;
+
+      if (currentQuestion < totalQuestions) {
+        currentQuestion++;
+        showQuestion(currentQuestion);
+      } else {
+        // Show results
+        document.querySelectorAll(".quiz-question").forEach(q => q.style.display = "none");
+        document.querySelector(".quiz-navigation").style.display = "none";
+        document.querySelector(".quiz-progress").style.display = "none";
+        
+        const results = document.getElementById("quiz-results");
+        results.style.display = "block";
+        
+        const recommendations = getRecommendations();
+        const recommendationsList = document.getElementById("recommendations-list");
+        
+        recommendationsList.innerHTML = recommendations.map(rec => `
+          <div class="recommendation-card">
+            <div class="rec-icon"><i class="fas ${rec.icon}"></i></div>
+            <div class="rec-info">
+              <strong>${rec.name}</strong>
+              <p>${rec.desc}</p>
+            </div>
+            <a href="catalog.html?search=${encodeURIComponent(rec.name)}" class="btn btn-sm btn-primary">
+              View Products
+            </a>
+          </div>
+        `).join("");
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentQuestion > 1) {
+        currentQuestion--;
+        showQuestion(currentQuestion);
+      }
+    });
+
+    document.getElementById("retake-quiz").addEventListener("click", () => {
+      currentQuestion = 1;
+      Object.keys(answers).forEach(key => delete answers[key]);
+      document.querySelectorAll("input[type='radio']").forEach(input => input.checked = false);
+      
+      document.getElementById("quiz-results").style.display = "none";
+      document.querySelector(".quiz-navigation").style.display = "flex";
+      document.querySelector(".quiz-progress").style.display = "block";
+      
+      showQuestion(1);
+    });
+
+    // Initialize
+    updateCartBadge();
+    showQuestion(1);
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+
+  <style>
+    .quiz-container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .quiz-icon {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 2rem;
+      margin: 0 auto 1rem;
+    }
+    .quiz-header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .quiz-header p {
+      color: var(--text-muted);
+    }
+    .quiz-progress {
+      margin-bottom: 2rem;
+    }
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--gradient);
+      transition: width 0.3s ease;
+    }
+    .progress-text {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .quiz-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 2rem;
+      border: 1px solid var(--border);
+    }
+    .quiz-question h3 {
+      margin-bottom: 1.5rem;
+      font-size: 1.3rem;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .quiz-option {
+      display: block;
+      cursor: pointer;
+    }
+    .quiz-option input[type="radio"] {
+      display: none;
+    }
+    .option-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      transition: all 0.2s;
+    }
+    .option-content:hover {
+      border-color: var(--primary);
+    }
+    .quiz-option input:checked + .option-content {
+      border-color: var(--primary);
+      background: var(--gradient-soft);
+    }
+    .option-content i {
+      font-size: 1.5rem;
+      color: var(--primary);
+      width: 2rem;
+      text-align: center;
+    }
+    .option-content strong {
+      flex: 1;
+    }
+    .option-content small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+    .quiz-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+    .quiz-navigation button {
+      flex: 1;
+    }
+    .quiz-results {
+      text-align: center;
+    }
+    .results-header {
+      margin-bottom: 2rem;
+    }
+    .results-header i {
+      font-size: 3rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    .results-header h3 {
+      font-size: 1.5rem;
+      margin: 0;
+    }
+    .recommendations-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .recommendation-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .rec-icon {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      background: var(--gradient-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+    .rec-info {
+      flex: 1;
+      text-align: left;
+    }
+    .rec-info strong {
+      display: block;
+    }
+    .rec-info p {
+      margin: 0.25rem 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .results-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+    .results-actions a,
+    .results-actions button {
+      flex: 1;
+    }
+  </style>
+</body>
+</html>
