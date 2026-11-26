@@ -10,6 +10,8 @@ def calculate_tax(subtotal: Decimal, rate: Decimal | None = None) -> Decimal:
         rate = Decimal(str(settings.TAX_RATE))
     subtotal = _coerce_decimal(subtotal)
     rate = _coerce_decimal(rate)
+    if subtotal < 0:
+        raise ValueError("Subtotal cannot be negative")
     if rate < 0:
         raise ValueError("Tax rate cannot be negative")
     tax = (subtotal * rate).quantize(TWOPLACES, rounding=ROUND_HALF_UP)
