@@ -2,13 +2,13 @@
 <section class="section" id="shop-by-condition">
   <div class="container">
     <div class="condition-header">
-      <h2 class="section-title">Shop by <span class="gradient-text">Condition</span></h2>
+      <h2 class="section-title">Shop by Condition</h2>
       <a href="catalog.html" class="cmp-viewall">
         See all conditions
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
       </a>
     </div>
-    <p class="section-subtitle">Find products tailored to your health needs</p>
+    <p class="section-subtitle">Browse medicines and supplies by health category.</p>
     <div class="condition-grid" id="condition-grid">
       <a href="catalog.html" class="condition-item" data-condition="pain-relief">
         <div class="condition-icon"><i class="fas fa-head-side-cough"></i></div>
@@ -60,33 +60,28 @@
 
 <style>
 .condition-header {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2);
 }
 .cmp-viewall {
-  display: inline-flex; align-items: center; gap: .35rem;
-  font-size: .88rem; font-weight: 800; color: var(--primary-dark);
-  transition: gap .2s;
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  font-size: var(--text-sm); font-weight: 600; color: var(--color-primary);
 }
-.cmp-viewall:hover { gap: .6rem; }
+.cmp-viewall:hover { text-decoration: underline; }
 .condition-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .85rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3);
 }
 .condition-item {
-  display: flex; flex-direction: column; align-items: center; gap: .5rem;
-  background: #fff; border: 1px solid var(--border); border-radius: 1.15rem;
-  padding: 1.2rem .75rem; text-align: center; transition: all .25s;
-  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-3); text-align: center; transition: border-color .15s ease;
 }
-.condition-item:hover {
-  transform: translateY(-4px); box-shadow: var(--shadow-lg);
-  border-color: var(--primary);
-}
+.condition-item:hover { border-color: var(--color-primary); }
 .condition-icon {
-  width: 3.2rem; height: 3.2rem; border-radius: 1rem;
-  background: var(--primary-soft); color: var(--primary-dark);
+  width: 40px; height: 40px; border-radius: var(--radius);
+  background: var(--color-primary-soft); color: var(--color-primary);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.3rem; transition: background .2s;
+  font-size: var(--text-base);
 }
-.condition-item:hover .condition-icon { background: var(--gradient); color: #fff; }
-.condition-item span { font-weight: 800; font-size: .8rem; color: var(--text); }
+.condition-item:hover .condition-icon { background: var(--color-primary); color: var(--color-surface); }
+.condition-item span { font-weight: 500; font-size: var(--text-xs); color: var(--color-text); }
 </style>
