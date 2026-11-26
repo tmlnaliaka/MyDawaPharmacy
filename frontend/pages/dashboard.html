@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacist Dashboard - PharmForYou</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .sidebar-bg { background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); }
+        .primary-color { color: #0ea5e9; }
+        .primary-bg { background-color: #0ea5e9; }
+        .gradient-bg { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-approved { background: #dcfce7; color: #166534; }
+        .status-rejected { background: #fee2e2; color: #991b1b; }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="flex h-screen">
+        <aside class="sidebar-bg w-64 text-white p-4 hidden md:block">
+            <div class="flex items-center space-x-3 mb-8">
+                <i class="fas fa-prescription-bottle-alt text-3xl primary-color"></i>
+                <h1 class="text-xl font-bold">Pharm<span class="primary-color">ForYou</span></h1>
+            </div>
+            <nav class="space-y-2">
+                <a href="dashboard.html" class="flex items-center space-x-3 p-3 rounded-lg bg-white bg-opacity-10 primary-color">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="inventory.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition">
+                    <i class="fas fa-boxes"></i>
+                    <span>Inventory</span>
+                </a>
+                <a href="audit-logs.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition">
+                    <i class="fas fa-history"></i>
+                    <span>Audit Logs</span>
+                </a>
+                <button id="logout-btn" class="w-full flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition mt-auto">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </nav>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto">
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-gray-800">Pending Prescription Orders</h2>
+                <div id="user-info" class="hidden md:flex items-center space-x-4">
+                    <span class="text-gray-600"></span>
+                    <div class="w-10 h-10 bg-sky-600 rounded-full flex items-center justify-center text-white font-bold"></div>
+                </div>
+            </header>
+
+            <section class="p-6">
+                <div id="orders-container" class="grid gap-4">
+                    <div class="text-center py-20 text-gray-500">Loading orders...</div>
+                </div>
+                <div id="auth-required" class="hidden text-center py-20 text-gray-500">
+                    <i class="fas fa-lock text-6xl mb-4"></i>
+                    <p class="text-xl mb-4">Please log in as a pharmacist or administrator</p>
+                    <a href="login.html" class="gradient-bg text-white px-6 py-3 rounded-full font-bold">Login / Register</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script type="module">
+        const API_BASE = "/api/v1";
+
+        function getUser() { try { return JSON.parse(localStorage.getItem("pfy_user")); } catch { return null; } }
+        function getToken() { return localStorage.getItem("pfy_token"); }
+        function logout() { localStorage.removeItem("pfy_token"); localStorage.removeItem("pfy_user"); }
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+            const colors = { success: "bg-emerald-600", error: "bg-rose-600", info: "bg-sky-600" };
+            const toast = document.createElement("div");
+            toast.className = `fixed bottom-4 right-4 z-50 ${colors[type] || colors.info} text-white px-5 py-3 rounded-xl shadow-lg`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        const ordersContainer = document.getElementById("orders-container");
+        const authRequired = document.getElementById("auth-required");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        function renderUser() {
+            const user = getUser();
+            const nameEl = document.querySelector("#user-info span");
+            const avatarEl = document.querySelector("#user-info .bg-sky-600");
+            if (nameEl) nameEl.textContent = user?.full_name || "Pharmacist";
+            if (avatarEl) avatarEl.textContent = (user?.full_name || "P").slice(0, 1).toUpperCase();
+        }
+
+        async function apiFetch(path, options = {}) {
+            const headers = { ...(options.headers || {}), "Content-Type": "application/json" };
+            const token = getToken();
+            if (token) headers.Authorization = `Bearer ${token}`;
+            const res = await fetch(API_BASE + path, { ...options, headers });
+            if (res.status === 401) { logout(); location.href = "login.html"; }
+            return res;
+        }
+
+        async         function errorText(res) {
+            try { return (await res.json()).detail || "Error"; } catch { return "Error"; }
+        }
+
+        function escapeHtml(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+        function formatCurrency(v) { return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(v) || 0); }
+
+        async function loadOrders() {
+            if (!getToken()) { authRequired.classList.remove("hidden"); ordersContainer.classList.add("hidden"); return; }
+            try {
+                const res = await apiFetch("/pharmacist/pending-orders");
+                if (!res.ok) { authRequired.classList.remove("hidden"); ordersContainer.classList.add("hidden"); return; }
+                const orders = await res.json();
+                authRequired.classList.add("hidden"); ordersContainer.classList.remove("hidden");
+                if (!orders.length) { ordersContainer.innerHTML = `<div class="text-center py-20 text-gray-500">No pending orders</div>`; return; }
+                ordersContainer.innerHTML = orders.map(o => `
+                    <div class="bg-white rounded-xl card-shadow p-6" data-id="${o.id}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">${escapeHtml(o.order_number)}</h3>
+                                <p class="text-sm text-gray-600">Customer: ${escapeHtml(o.customer_name || o.user_id)} • ${escapeHtml(o.created_at ? new Date(o.created_at).toLocaleString() : "Pending")}</p>
+                            </div>
+                            <span class="status-pending px-3 py-1 rounded-full text-sm font-medium">${escapeHtml(o.status)}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-4">Total: ${formatCurrency(o.total_amount)}</p>
+                        <div class="flex justify-end space-x-3">
+                            <button class="view-btn gradient-bg text-white px-4 py-1 rounded-md text-sm font-medium hover:opacity-90 transition" onclick="window.location.href='order_detail.html?id=${o.id}'">
+                                <i class="fas fa-eye mr-1"></i>Details
+                            </button>
+                            <button class="reject-btn px-6 py-2 border border-gray-300 rounded-lg font-medium hover:bg-gray-100 transition">
+                                <i class="fas fa-times mr-2"></i>Reject
+                            </button>
+                            <button class="verify-btn gradient-bg text-white px-6 py-2 rounded-lg font-medium hover:opacity-90 transition">
+                                <i class="fas fa-check mr-2"></i>Verify & Approve
+                            </button>
+                        </div>
+                    </div>
+                `).join("");
+            } catch {
+                ordersContainer.innerHTML = `<div class="text-center py-20 text-rose-600">Could not load orders.</div>`;
+            }
+        }
+
+        ordersContainer.addEventListener("click", async (e) => {
+            const btn = e.target.closest("button");
+            if (!btn) return;
+            const orderEl = btn.closest("[data-id]");
+            const orderId = orderEl?.dataset.id;
+            if (!orderId) return;
+            const notes = orderEl.querySelector("textarea")?.value || null;
+            if (btn.classList.contains("verify-btn")) {
+                const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "APPROVE", notes }) });
+                if (res.ok) { showToast("Order approved", "success"); loadOrders(); }
+            }
+            if (btn.classList.contains("reject-btn")) {
+                const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "REJECT", notes: notes || "Rejected" }) });
+                if (res.ok) { showToast("Order rejected", "success"); loadOrders(); }
+            }
+        });
+
+        logoutBtn.addEventListener("click", () => { logout(); location.href = "index.html"; });
+
+        renderUser();
+        document.addEventListener("DOMContentLoaded", loadOrders);
+    </script>
+</body>
+</html>
