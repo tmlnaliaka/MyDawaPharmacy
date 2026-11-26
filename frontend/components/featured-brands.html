@@ -1,0 +1,73 @@
+<!-- Featured Brands Section -->
+<section class="section section-alt" id="featured-brands">
+  <div class="container">
+    <div class="brand-header">
+      <h2 class="section-title">Featured <span class="gradient-text">Brands</span></h2>
+      <a href="catalog.html" class="bmp-view-all">
+        View all brands
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+    <p class="section-subtitle">Trusted brands you know and love</p>
+    <div class="brand-grid" id="brand-grid">
+      <a href="catalog.html" class="brand-card" data-brand="gsk">
+        <div class="brand-logo"><span>GSK</span></div>
+        <span class="brand-name-label">GlaxoSmithKline</span>
+      </a>
+      <a href="catalog.html" class="brand-card" data-brand="bayer">
+        <div class="brand-logo"><span>Bayer</span></div>
+        <span class="brand-name-label">Bayer</span>
+      </a>
+      <a href="catalog.html" class="brand-card" data-brand="pfizer">
+        <div class="brand-logo"><span>Pfizer</span></div>
+        <span class="brand-name-label">Pfizer</span>
+      </a>
+      <a href="catalog.html" class="brand-card" data-brand="sanofi">
+        <div class="brand-logo"><span>Sanofi</span></div>
+        <span class="brand-name-label">Sanofi</span>
+      </a>
+      <a href="catalog.html" class="brand-card" data-brand="novartis">
+        <div class="brand-logo"><span>Novartis</span></div>
+        <span class="brand-name-label">Novartis</span>
+      </a>
+      <a href="catalog.html" class="brand-card" data-brand="johnson">
+        <div class="brand-logo"><span>J&J</span></div>
+        <span class="brand-name-label">Johnson & Johnson</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+.brand-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+}
+.bmp-view-all {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .88rem; font-weight: 800; color: var(--primary-dark);
+  transition: gap .2s;
+}
+.bmp-view-all:hover { gap: .6rem; }
+.brand-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;
+}
+.brand-card {
+  display: flex; flex-direction: column; align-items: center; gap: .65rem;
+  background: #fff; border: 1px solid var(--border); border-radius: 1.15rem;
+  padding: 1.5rem .75rem 1rem; text-align: center; transition: all .25s;
+  box-shadow: var(--shadow-sm);
+}
+.brand-card:hover {
+  transform: translateY(-4px); box-shadow: var(--shadow-lg);
+  border-color: rgba(0,166,81,.25);
+}
+.brand-logo {
+  width: 5rem; height: 5rem; border-radius: 1rem;
+  background: var(--primary-pale); border: 1px solid rgba(0,166,81,.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; font-weight: 900; color: var(--primary-dark);
+  transition: all .2s;
+}
+.brand-card:hover .brand-logo { background: var(--gradient); color: #fff; }
+.brand-name-label { font-weight: 700; font-size: .8rem; color: var(--text-muted); }
+</style>
