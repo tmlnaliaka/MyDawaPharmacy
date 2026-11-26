@@ -53,11 +53,6 @@ def client():
     return TestClient(fastapi_app)
 
 
-@pytest.fixture
-def db(db, client):
-    return db
-
-
 def _make_role(db: Session, name: str) -> Role:
     role = db.query(Role).filter(Role.name == name).first()
     if not role:
