@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackRoad — Live Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="dash-page">
+
+  <!-- NAV -->
+  <nav class="dash-nav">
+    <div class="dash-nav-inner">
+      <div class="brand-logo">
+        <div class="logo-sq sm">T</div>
+        <div><span class="logo-main sm">TRACKROAD</span><span class="logo-tag">THIKA HIGHWAY</span></div>
+      </div>
+      <div class="nav-center">
+        <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+        <span class="nav-clock" id="navClock"></span>
+      </div>
+      <div class="nav-right">
+        <button class="notif-btn" id="notifBtn" onclick="toggleNotifs()">
+          <i class="ph-fill ph-bell"></i><span class="notif-badge hidden" id="notifCount">0</span>
+        </button>
+        <span class="user-pill" id="userPill"></span>
+        <button class="btn-signout" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+    <!-- Notification dropdown -->
+    <div class="notif-panel hidden" id="notifPanel">
+      <div class="notif-head"><span>Notifications</span><button onclick="markRead()">Mark all read</button></div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+  </nav>
+
+  <!-- TICKER -->
+  <div class="ticker-bar">
+    <span class="ticker-label">LIVE:</span>
+    <div class="ticker-track">
+      <div class="ticker-text" id="tickerText">Loading…</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-pill green"><span id="sActive">—</span><em>Active Stages</em></div>
+    <div class="stat-pill blue"><span id="sVehicles">—</span><em>Vehicles Spotted</em></div>
+    <div class="stat-pill amber"><span id="sReports">—</span><em>Today's Reports</em></div>
+    <div class="stat-pill purple"><span id="sUsers">—</span><em>Users</em></div>
+  </div>
+
+  <!-- ADMIN BANNER -->
+  <div class="admin-banner hidden" id="adminBanner">
+    <span class="admin-lbl"><i class="ph-fill ph-shield-check"></i> Admin Dashboard</span>
+    <div class="admin-btns">
+      <button class="adm-btn red" onclick="adminClear()"><i class="ph ph-trash"></i> Clear Data</button>
+      <button class="adm-btn blue" onclick="openAdminPanel()"><i class="ph ph-users"></i> Manage Users</button>
+      <button class="adm-btn purple" onclick="openLeaderboard()"><i class="ph ph-trophy"></i> Leaderboard</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="dash-body">
+
+    <!-- LEFT SIDEBAR: Stage list -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <h2><i class="ph-fill ph-road-horizon"></i> Thika Road Stages</h2>
+        <p class="route-lbl">Town CBD <i class="ph ph-arrow-right"></i> Thika Town · 45 km</p>
+        <div class="search-row">
+          <input type="text" id="stageSearch" placeholder="Search stage…" oninput="filterSearch(this.value)"
+            class="search-input" />
+        </div>
+        <div class="filter-row">
+          <button class="fbtn active" onclick="applyFilter('all',this)">All</button>
+          <button class="fbtn" onclick="applyFilter('active',this)"><i class="ph-fill ph-circle"
+              style="color:var(--green)"></i></button>
+          <button class="fbtn" onclick="applyFilter('quiet',this)"><i class="ph-fill ph-circle"
+              style="color:var(--amber)"></i></button>
+          <button class="fbtn" onclick="applyFilter('empty',this)"><i class="ph-fill ph-circle"
+              style="color:var(--red)"></i></button>
+          <button class="fbtn" onclick="applyFilter('unknown',this)"><i class="ph-fill ph-circle"
+              style="color:var(--muted)"></i></button>
+        </div>
+      </div>
+      <div class="stage-list" id="stageList"></div>
+    </aside>
+
+    <!-- MAIN CONTENT: Detail + tabs -->
+    <main class="content-area">
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="es-icon"><i class="ph-fill ph-map-trifold"></i></div>
+        <h3>Select a Stage</h3>
+        <p>Click any stage on the left to see live status, submit a sighting, and chat with fellow commuters.</p>
+        <div class="route-ribbon">
+          <span class="rr-node s">Town CBD</span>
+          <span class="rr-line"></span><span class="rr-node">Pangani</span>
+          <span class="rr-line"></span><span class="rr-node">Roysambu</span>
+          <span class="rr-line"></span><span class="rr-node">Githurai</span>
+          <span class="rr-line"></span><span class="rr-node">Kasarani</span>
+          <span class="rr-line"></span><span class="rr-node e">Thika Town</span>
+        </div>
+      </div>
+
+      <!-- Detail panel -->
+      <div class="detail-panel hidden" id="detailPanel">
+
+        <!-- Stage header -->
+        <div class="dp-header">
+          <div>
+            <h2 class="dp-name" id="dpName"></h2>
+            <p class="dp-sub" id="dpSub"></p>
+          </div>
+          <div class="dp-right">
+            <span class="dp-status" id="dpStatus"></span>
+            <button class="btn-report-now" id="btnReportNow" onclick="openReportModal()"><i
+                class="ph-fill ph-broadcast"></i> Report Now</button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="content-tabs">
+          <button class="ctab active" onclick="showTab('overview',this)"><i class="ph ph-chart-bar"></i>
+            Overview</button>
+          <button class="ctab" onclick="showTab('activity',this)"><i class="ph ph-lightning"></i> Activity</button>
+          <button class="ctab" onclick="showTab('comments',this)"><i class="ph ph-chats"></i> Comments</button>
+          <button class="ctab" onclick="showTab('chart',this)"><i class="ph ph-trend-up"></i> Chart</button>
+        </div>
+
+        <!-- OVERVIEW TAB -->
+        <div class="tab-content" id="tab-overview">
+          <!-- Vehicle count cards -->
+          <div class="vc-grid" id="vcGrid"></div>
+          <!-- Info boxes -->
+          <div class="info-grid">
+            <div class="ibox">
+              <div class="ib-lbl">Queue Status</div>
+              <div class="ib-val" id="dpQueue">—</div>
+            </div>
+            <div class="ibox">
+              <div class="ib-lbl">Last Reporter</div>
+              <div class="ib-val" id="dpReporter" style="color:var(--yellow)">—</div>
+            </div>
+            <div class="ibox">
+              <div class="ib-lbl">Total Sightings</div>
+              <div class="ib-val" id="dpTotal">—</div>
+            </div>
+            <div class="ibox">
+              <div class="ib-lbl">Last Updated</div>
+              <div class="ib-val time-mono" id="dpTime" data-ts="">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY TAB -->
+        <div class="tab-content hidden" id="tab-activity">
+          <div class="activity-list" id="activityList">
+            <p class="loading-txt">Loading activity…</p>
+          </div>
+        </div>
+
+        <!-- COMMENTS TAB -->
+        <div class="tab-content hidden" id="tab-comments">
+          <div class="comment-form">
+            <textarea id="commentInput" placeholder="Share what you see at this stage… (max 200 chars)" maxlength="200"
+              rows="2"></textarea>
+            <div class="comment-form-row">
+              <span class="char-count" id="charCount">0/200</span>
+              <button class="btn-comment" onclick="submitComment()">Post Comment</button>
+            </div>
+          </div>
+          <div class="comment-list" id="commentList">
+            <p class="loading-txt">Loading comments…</p>
+          </div>
+        </div>
+
+        <!-- CHART TAB -->
+        <div class="tab-content hidden" id="tab-chart">
+          <p class="chart-label">Vehicle sightings over the last 24 hours at this stage</p>
+          <div class="chart-wrap" id="chartWrap">
+            <canvas id="stageChart" width="600" height="220"></canvas>
+          </div>
+          <p class="chart-note">Each bar = total vehicles reported in that time window</p>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: Leaderboard + Activity feed -->
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="rs-section">
+        <h3 class="rs-title"><i class="ph-fill ph-trophy"></i> Top Reporters</h3>
+        <div class="leaderboard" id="leaderboard"></div>
+      </div>
+      <div class="rs-section">
+        <h3 class="rs-title"><i class="ph-fill ph-lightning"></i> Recent Activity</h3>
+        <div class="activity-feed" id="activityFeed"></div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- REPORT MODAL -->
+  <div class="modal-overlay hidden" id="reportOverlay" onclick="closeReportModal()">
+    <div class="report-card" onclick="event.stopPropagation()">
+      <div class="rc-head">
+        <div>
+          <h3 id="rcTitle">Report Sighting</h3>
+          <p class="rc-sub" id="rcSub">Submit a live vehicle count</p>
+        </div>
+        <button class="modal-x" onclick="closeReportModal()"><i class="ph ph-x"></i></button>
+      </div>
+
+      <label class="mlbl">Vehicle type</label>
+      <div class="vtype-row" id="vtypeRow">
+        <button class="vt active" data-vt="matatu" onclick="setVT(this)"><span><i
+              class="ph-fill ph-van"></i></span><span>Matatu</span></button>
+        <button class="vt" data-vt="bus" onclick="setVT(this)"><span><i
+              class="ph-fill ph-bus"></i></span><span>Bus</span></button>
+        <button class="vt" data-vt="motorbike" onclick="setVT(this)"><span><i
+              class="ph-fill ph-motorcycle"></i></span><span>Motorbike</span></button>
+      </div>
+
+      <label class="mlbl">How many do you see?</label>
+      <div class="num-row">
+        <button class="nb" onclick="pickNum(0)">0</button>
+        <button class="nb" onclick="pickNum(1)">1</button>
+        <button class="nb" onclick="pickNum(2)">2</button>
+        <button class="nb" onclick="pickNum(3)">3</button>
+        <button class="nb" onclick="pickNum(4)">4</button>
+        <button class="nb" onclick="pickNum(5)">5+</button>
+      </div>
+      <p class="num-echo" id="numEcho">Tap a number above</p>
+
+      <label class="mlbl">Queue situation?</label>
+      <div class="queue-row">
+        <button class="qb" onclick="pickQueue('Short',this)">Short</button>
+        <button class="qb" onclick="pickQueue('Moderate',this)">Moderate</button>
+        <button class="qb" onclick="pickQueue('Long',this)">Long</button>
+        <button class="qb" onclick="pickQueue('Chaos!',this)">Chaos!</button>
+      </div>
+
+      <!-- Progress indicator -->
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <button class="btn-submit-report" id="btnSubmitReport" onclick="submitReport()"><i
+          class="ph-fill ph-broadcast"></i> Submit Sighting</button>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL MODAL -->
+  <div class="modal-overlay hidden" id="adminOverlay" onclick="closeAdminPanel()">
+    <div class="admin-card" onclick="event.stopPropagation()">
+      <div class="rc-head">
+        <h3><i class="ph-fill ph-users"></i> User Management</h3>
+        <button class="modal-x" onclick="closeAdminPanel()"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="adminUserList"></div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div class="modal-overlay hidden" id="lbOverlay"
+    onclick="document.getElementById('lbOverlay').classList.add('hidden')">
+    <div class="lb-card" onclick="event.stopPropagation()">
+      <div class="rc-head">
+        <h3><i class="ph-fill ph-trophy"></i> Reporter Leaderboard</h3>
+        <button class="modal-x" onclick="document.getElementById('lbOverlay').classList.add('hidden')"><i
+            class="ph ph-x"></i></button>
+      </div>
+      <div id="lbList"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
