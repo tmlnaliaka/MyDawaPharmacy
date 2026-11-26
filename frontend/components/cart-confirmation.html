@@ -1,0 +1,109 @@
+<!-- Added to Cart Confirmation Drawer -->
+<div id="cartConfirmation" class="fcd-overlay" style="display:none">
+  <div class="fcd-panel">
+    <div class="fcd-header">
+      <div class="fcd-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="fcd-title">Added to Cart</div>
+        <div class="fcd-subtitle" id="fcd-subtitle">Item has been added to your shopping cart</div>
+      </div>
+      <button class="fcd-close" onclick="closeCartConfirm()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="fcd-item">
+      <div class="fcd-item-icon">
+        <i class="fas fa-pills"></i>
+      </div>
+      <div>
+        <div class="fcd-item-name" id="fcd-item-name">Product Name</div>
+        <div class="fcd-item-qty" id="fcd-item-qty">Qty: 1</div>
+      </div>
+    </div>
+    <div class="fcd-actions">
+      <button class="btn btn-outline btn-lg btn-block" onclick="closeCartConfirm(); location.href='cart.html'">
+        <i class="fas fa-shopping-cart"></i> View Cart
+      </button>
+      <button class="btn btn-primary btn-lg btn-block" onclick="closeCartConfirm();">
+        <i class="fas fa-arrow-left"></i> Continue Shopping
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.fcd-overlay {
+  position: fixed; bottom: 0; right: 0; z-index: 900;
+  width: 100%; max-width: 420px; padding: 1rem;
+  animation: fcdSlideUp .35s ease;
+}
+@keyframes fcdSlideUp {
+  from { transform: translateY(120%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.fcd-panel {
+  background: #fff; border-radius: 1.25rem; box-shadow: 0 20px 60px rgba(0,0,0,.18);
+  border: 1px solid rgba(0,166,81,.15); overflow: hidden;
+}
+.fcd-header {
+  display: flex; align-items: center; gap: .75rem;
+  background: var(--gradient); padding: 1rem 1.25rem; color: #fff;
+}
+.fcd-icon {
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.fcd-title { font-weight: 800; font-size: 1rem; }
+.fcd-subtitle { font-size: .78rem; opacity: .85; }
+.fcd-close {
+  margin-left: auto; width: 2rem; height: 2rem; border-radius: 50%;
+  background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: none; color: #fff; transition: background .2s;
+}
+.fcd-close:hover { background: rgba(255,255,255,.3); }
+.fcd-item {
+  display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.fcd-item-icon {
+  width: 2.5rem; height: 2.5rem; border-radius: .75rem;
+  background: var(--primary-soft); color: var(--primary-dark);
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+}
+.fcd-item-name { font-weight: 800; font-size: .9rem; }
+.fcd-item-qty { font-size: .78rem; color: var(--text-muted); }
+.fcd-actions { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.25rem; }
+.fcd-actions .btn { width: 100%; }
+</style>
+
+<script>
+let fcdTimer = null;
+
+function showAddedToCart(productName, qty) {
+  const el = document.getElementById("cartConfirmation");
+  document.getElementById("fcd-item-name").textContent = productName || "Product";
+  document.getElementById("fcd-item-qty").textContent = `Qty: ${qty || 1}`;
+  el.style.display = "block";
+  
+  // Reset animation
+  el.style.animation = "none";
+  void el.offsetHeight;
+  el.style.animation = "fcdSlideUp .35s ease";
+  
+  // Auto-hide after 5 seconds
+  if (fcdTimer) clearTimeout(fcdTimer);
+  fcdTimer = setTimeout(() => {
+    el.style.display = "none";
+  }, 5000);
+}
+
+function closeCartConfirm() {
+  document.getElementById("cartConfirmation").style.display = "none";
+  if (fcdTimer) { clearTimeout(fcdTimer); fcdTimer = null; }
+}
+</script>
