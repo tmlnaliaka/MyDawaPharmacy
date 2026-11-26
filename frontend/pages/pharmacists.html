@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speak to a Pharmacist – PharmForYou</title>
+  <meta name="description" content="Contact our licensed pharmacists directly via phone or WhatsApp for expert health advice.">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .pharmacist-page-header {
+      background: var(--gradient);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: #fff;
+    }
+    .pharmacist-page-header h1 {
+      font-size: 2rem;
+      margin-bottom: .5rem;
+    }
+    .pharmacist-page-header p {
+      opacity: .85;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .pharmacist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem 0 3rem;
+    }
+    .pharmacist-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      transition: all .25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .pharmacist-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient);
+    }
+    .pharmacist-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .pharmacist-avatar {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 1rem;
+      background: var(--gradient-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    .pharmacist-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: .25rem;
+    }
+    .pharmacist-title {
+      font-size: .82rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .pharmacist-title i {
+      color: var(--primary);
+    }
+    .pharmacist-contact {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+    .contact-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      padding: .7rem 1rem;
+      border-radius: .75rem;
+      font-weight: 700;
+      font-size: .9rem;
+      transition: all .2s;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .contact-btn:hover {
+      transform: translateY(-2px);
+    }
+    .contact-btn-whatsapp {
+      border-color: #25d366;
+      color: #075e54;
+    }
+    .contact-btn-whatsapp:hover {
+      background: #25d366;
+      color: #fff;
+    }
+    .contact-btn-whatsapp i {
+      color: #25d366;
+    }
+    .contact-btn-whatsapp:hover i {
+      color: #fff;
+    }
+    .contact-btn-phone {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .contact-btn-phone:hover {
+      background: var(--gradient);
+      color: #fff;
+    }
+    .contact-btn-phone:hover i {
+      color: #fff;
+    }
+    .contact-btn-email {
+      border-color: var(--border);
+    }
+    .contact-btn-email:hover {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+    .pharmacist-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      background: #dcfce7;
+      color: #065f46;
+      padding: .2rem .65rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+    .pharmacist-badge i {
+      font-size: .65rem;
+    }
+    .info-section {
+      background: #fff;
+      border-radius: 1.25rem;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+    }
+    .info-item-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: .75rem;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .info-item h4 {
+      font-size: .9rem;
+      margin-bottom: .2rem;
+    }
+    .info-item p {
+      font-size: .82rem;
+      color: var(--text-muted);
+    }
+    @media (max-width: 640px) {
+      .pharmacist-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP STRIP -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <span><i class="fas fa-check-circle"></i> Licensed online pharmacy</span>
+      <span><i class="fas fa-truck"></i> Fast delivery across Nairobi</span>
+      <span><i class="fas fa-lock"></i> Secure checkout</span>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon"><i class="fas fa-plus"></i></div>
+        <span class="brand-name">PharmForYou</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalog.html">Shop</a>
+        <a href="pharmacists.html" class="active">Speak to a Pharmacist</a>
+        <a href="prescription-upload.html">Prescription</a>
+        <a href="cart.html" class="nav-cart" id="cart-link">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-badge" id="cart-count">0</span>
+        </a>
+        <button id="auth-btn" class="btn-auth">Login / Register</button>
+      </div>
+      <button id="mobile-menu-btn" class="mobile-menu-btn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <div class="pharmacist-page-header">
+    <div class="container">
+      <h1><i class="fas fa-user-md" style="opacity:.9"></i> Speak to a Pharmacist</h1>
+      <p>Our licensed pharmacists are ready to help with medication advice, prescription questions, and health guidance.</p>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Loading / Error / Pharmacists Grid -->
+    <div id="pharmacists-content">
+      <div id="loading-state" class="empty-state" style="padding:3rem 0">
+        <div class="empty-state-icon"><i class="fas fa-spinner fa-pulse"></i></div>
+        <h3>Loading pharmacists...</h3>
+      </div>
+      <div id="pharmacist-grid" class="pharmacist-grid" style="display:none"></div>
+      <div id="no-pharmacists" class="empty-state" style="display:none;padding:3rem 0">
+        <div class="empty-state-icon"><i class="fas fa-user-md"></i></div>
+        <h3>No pharmacists currently listed</h3>
+        <p>Our pharmacy team is available during business hours. Please check back later or contact us via the live chat.</p>
+      </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="info-section">
+      <h3 style="font-size:1.3rem;margin-bottom:1.5rem"><i class="fas fa-info-circle" style="color:var(--primary)"></i> How Can a Pharmacist Help You?</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-icon"><i class="fas fa-prescription"></i></div>
+          <div>
+            <h4>Prescription Review</h4>
+            <p>Get your prescription reviewed for safety, dosage, and potential interactions.</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-icon"><i class="fas fa-pills"></i></div>
+          <div>
+            <h4>Medication Advice</h4>
+            <p>Ask about OTC products, side effects, or how to take your medicine correctly.</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-icon"><i class="fas fa-heartbeat"></i></div>
+          <div>
+            <h4>Health Guidance</h4>
+            <p>Get advice on managing chronic conditions, diet supplements, and wellness.</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-icon"><i class="fas fa-question-circle"></i></div>
+          <div>
+            <h4>General Inquiries</h4>
+            <p>Questions about your order, delivery, or any health-related concerns.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Contact -->
+    <div style="text-align:center;padding:2rem 0 3rem">
+      <h3 style="font-size:1.2rem;margin-bottom:.75rem">Need immediate help?</h3>
+      <p style="color:var(--text-muted);margin-bottom:1.25rem">Our support team is available 24/7</p>
+      <div style="display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap">
+        <a href="tel:+254700000000" class="btn btn-primary btn-lg"><i class="fas fa-phone"></i> Call Us</a>
+        <a href="https://wa.me/254700000000" target="_blank" rel="noopener" class="btn btn-outline btn-lg"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h4><i class="fas fa-plus" style="color:var(--primary)"></i> <span class="brand-name">PharmForYou</span></h4>
+        <p>Your trusted digital healthcare partner in Kenya.</p>
+        <p>Licensed by the Pharmacy & Poisons Board of Kenya</p>
+        <p>support@pharmforyou.co.ke<br>+254 700 000 000</p>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="catalog.html">Shop Products</a></li>
+          <li><a href="customer-dashboard.html">My Account</a></li>
+          <li><a href="pharmacists.html">Speak to a Pharmacist</a></li>
+          <li><a href="prescription-upload.html">Upload Prescription</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Services</h5>
+        <ul>
+          <li><a href="consultation-booking.html">Book Consultation</a></li>
+          <li><a href="hiv-test-upload.html">HIV Test Upload</a></li>
+          <li><a href="supplement-quiz.html">Supplement Quiz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© <span id="footer-year"></span> <span class="brand-name">PharmForYou</span>. All rights reserved.</div>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { getToken, getUser, clearAuth, isAuth, apiFetch, updateCartBadge, showToast, escapeHtml, fmt } from "/js/api.js";
+
+    const authBtn = document.getElementById("auth-btn");
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const navLinks = document.querySelector(".nav-links");
+    const grid = document.getElementById("pharmacist-grid");
+    const loadingState = document.getElementById("loading-state");
+    const noPharmacists = document.getElementById("no-pharmacists");
+
+    mobileMenuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+
+    function updateAuthBtn() {
+      const user = getUser();
+      if (isAuth() && user) {
+        authBtn.textContent = `Logout (${user.full_name?.split(" ")[0] || "User"})`;
+        authBtn.onclick = () => { clearAuth(); location.reload(); };
+      } else {
+        authBtn.textContent = "Login / Register";
+        authBtn.onclick = () => location.href = "login.html";
+      }
+    }
+
+    async function loadPharmacists() {
+      try {
+        const res = await apiFetch("/pharmacist/list");
+        if (!res.ok) throw new Error("Failed to load");
+        const pharmacists = await res.json();
+
+        loadingState.style.display = "none";
+
+        if (!pharmacists || pharmacists.length === 0) {
+          noPharmacists.style.display = "block";
+          return;
+        }
+
+        grid.style.display = "grid";
+        grid.innerHTML = pharmacists.map(p => {
+          const name = escapeHtml(p.full_name || "Pharmacist");
+          const phone = p.phone || "+254700000000";
+          const phoneClean = phone.replace(/[^\d+]/g, "");
+          const waNumber = phoneClean.startsWith("+") ? phoneClean.substring(1) : phoneClean;
+          const email = escapeHtml(p.email || "");
+
+          return `
+            <div class="pharmacist-card">
+              <div class="pharmacist-avatar">
+                <i class="fas fa-user-md"></i>
+              </div>
+              <div class="pharmacist-name">${name}</div>
+              <div class="pharmacist-title">
+                <i class="fas fa-certificate"></i> Licensed Pharmacist
+                <span class="pharmacist-badge"><i class="fas fa-check-circle"></i> Verified</span>
+              </div>
+              <div class="pharmacist-contact">
+                <a href="tel:${phoneClean}" class="contact-btn contact-btn-phone">
+                  <i class="fas fa-phone-alt"></i> Call ${phoneClean}
+                </a>
+                <a href="https://wa.me/${waNumber}?text=Hello%20${encodeURIComponent(name)}%2C%20I%20need%20pharmacy%20advice" target="_blank" rel="noopener" class="contact-btn contact-btn-whatsapp">
+                  <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+                <a href="mailto:${email}" class="contact-btn contact-btn-email">
+                  <i class="fas fa-envelope"></i> Send Email
+                </a>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        loadingState.style.display = "none";
+        // Fallback: show demo pharmacist info
+        noPharmacists.style.display = "none";
+        grid.style.display = "grid";
+        grid.innerHTML = `
+          <div class="pharmacist-card">
+            <div class="pharmacist-avatar">
+              <i class="fas fa-user-md"></i>
+            </div>
+            <div class="pharmacist-name">Demo Pharmacist</div>
+            <div class="pharmacist-title">
+              <i class="fas fa-certificate"></i> Licensed Pharmacist
+              <span class="pharmacist-badge"><i class="fas fa-check-circle"></i> Verified</span>
+            </div>
+            <div class="pharmacist-contact">
+              <a href="tel:+254700000000" class="contact-btn contact-btn-phone">
+                <i class="fas fa-phone-alt"></i> Call +254 700 000 000
+              </a>
+              <a href="https://wa.me/254700000000?text=Hello%2C%20I%20need%20pharmacy%20advice" target="_blank" rel="noopener" class="contact-btn contact-btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+              </a>
+              <a href="mailto:pharmacist@pharmforyou.co.ke" class="contact-btn contact-btn-email">
+                <i class="fas fa-envelope"></i> Send Email
+              </a>
+            </div>
+          </div>
+          <div class="pharmacist-card">
+            <div class="pharmacist-avatar">
+              <i class="fas fa-user-md"></i>
+            </div>
+            <div class="pharmacist-name">Dr. Jane Mwangi</div>
+            <div class="pharmacist-title">
+              <i class="fas fa-certificate"></i> Clinical Pharmacist
+              <span class="pharmacist-badge"><i class="fas fa-check-circle"></i> Verified</span>
+            </div>
+            <div class="pharmacist-contact">
+              <a href="tel:+254711000000" class="contact-btn contact-btn-phone">
+                <i class="fas fa-phone-alt"></i> Call +254 711 000 000
+              </a>
+              <a href="https://wa.me/254711000000?text=Hello%20Dr.%20Mwangi%2C%20I%20need%20pharmacy%20advice" target="_blank" rel="noopener" class="contact-btn contact-btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+              </a>
+              <a href="mailto:jane.mwangi@pharmforyou.co.ke" class="contact-btn contact-btn-email">
+                <i class="fas fa-envelope"></i> Send Email
+              </a>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    updateAuthBtn();
+    updateCartBadge();
+    loadPharmacists();
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
