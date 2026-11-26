@@ -20,7 +20,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         raise HTTPException(status_code=401, detail="Invalid token")
     return db.query(models.User).filter(models.User.id == user_id).first()
 
-@router.post("/", response_model=Order)
+@router.post("/", response_model=Order, status_code=status.HTTP_201_CREATED)
 def create_order(order: OrderCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     total = 0
     has_prescription_item = False
@@ -52,10 +52,9 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db), current_user
             unit_price=product.price
         )
         db.add(order_item)
-        if has_prescription_item:
-            inv = db.query(models.Inventory).filter(models.Inventory.product_id == item.product_id).first()
-            if inv:
-                inv.reserved_quantity += item.quantity
+        inv = db.query(models.Inventory).filter(models.Inventory.product_id == item.product_id).first()
+        if inv:
+            inv.reserved_quantity += item.quantity
     db.commit()
     return new_order
 
