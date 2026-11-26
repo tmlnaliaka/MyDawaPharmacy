@@ -170,6 +170,10 @@ class OrderItem(Base):
     product = relationship("Product", foreign_keys=[product_id])
     generic_substitute = relationship("Product", foreign_keys=[generic_substitute_id])
 
+    @property
+    def product_name(self) -> str:
+        return self.product.name if self.product else ""
+
 
 class Prescription(Base):
     __tablename__ = "prescriptions"
