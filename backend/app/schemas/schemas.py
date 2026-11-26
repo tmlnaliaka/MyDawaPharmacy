@@ -32,7 +32,7 @@ class PaymentStatus(str, enum.Enum):
 
 class UserBase(BaseModel):
     email: EmailStr
-    full_name: str
+    full_name: str = Field(..., max_length=200)
 
 
 class UserCreate(UserBase):
