@@ -21,7 +21,7 @@ def test_invalid_token_rejected(client):
 
 def test_missing_token_rejected(client):
     response = client.get("/api/v1/products/")
-    assert response.status_code == status.HTTP_401_UUTHORIZED
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_access_with_inactive_user(client, db, test_user):
