@@ -129,7 +129,7 @@ def clear_cart_endpoint(db: Session = Depends(get_db), current_user: User = Depe
     return None
 
 
-@router.post("/checkout")
+@router.post("/checkout", status_code=status.HTTP_201_CREATED)
 def checkout(order_in: OrderCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
     notes = sanitize_text(order_in.notes) if order_in.notes else None
     try:
