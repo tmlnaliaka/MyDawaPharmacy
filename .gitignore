@@ -1,0 +1,33 @@
+# Environment variables & secrets
+.env
+**/.env
+.env.*
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+
+# IDE & Agent tooling
+.cursor/
+.kilo/
+.qodo/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
