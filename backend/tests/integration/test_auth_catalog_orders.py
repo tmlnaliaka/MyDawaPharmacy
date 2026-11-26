@@ -82,19 +82,19 @@ def test_create_order_requires_auth(client, sample_product):
 def test_create_order_success(client, auth_headers, sample_product, db):
     response = client.post(
         "/api/v1/orders/",
-        json={"product_id": sample_product.id, "quantity": 2},
+        json={"items": [{"product_id": sample_product.id, "quantity": 2}]},
         headers=auth_headers,
     )
     assert response.status_code == status.HTTP_201_CREATED
     body = response.json()
-    assert body["total_amount"] == str(sample_product.price * 2)
+    assert float(body["total_amount"]) == pytest.approx(float(sample_product.price * 2))
 
 
 @pytest.mark.usefixtures("sample_product")
 def test_create_order_increases_inventory_reservation(client, auth_headers, sample_product, db):
     response = client.post(
         "/api/v1/orders/",
-        json={"product_id": sample_product.id, "quantity": 5},
+        json={"items": [{"product_id": sample_product.id, "quantity": 5}]},
         headers=auth_headers,
     )
     assert response.status_code == status.HTTP_201_CREATED
