@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart – PharmForYou</title>
+  <meta name="description" content="Review your selected medications, update quantities, apply discount codes, and proceed to checkout.">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .page-header { background: var(--gradient); padding: 2.5rem 1.5rem; }
+    .page-header h1 { color: #fff; font-size: 2rem; }
+    .page-header p { color: rgba(255,255,255,.8); margin-top: .25rem; }
+    .cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; padding: 2rem 0 3rem; }
+    @media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr; } }
+    .cart-item-icon {
+      width: 3.2rem; height: 3.2rem; flex-shrink: 0; border-radius: .75rem;
+      background: var(--gradient); display: flex; align-items: center;
+      justify-content: center; color: #fff; font-size: 1.2rem;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name { font-weight: 700; color: var(--text); margin-bottom: .15rem; }
+    .cart-item-price { font-size: .875rem; color: var(--text-muted); }
+    .cart-item-subtotal { font-weight: 800; font-size: 1.1rem; color: var(--text); white-space: nowrap; }
+    .remove-btn { color: var(--danger); font-size: .8rem; font-weight: 600; background: none; border: none; cursor: pointer; padding: .25rem 0; transition: opacity .2s; }
+    .remove-btn:hover { opacity: .7; }
+    .discount-section { margin-top: 1.25rem; }
+    .discount-row { display: flex; gap: .5rem; }
+    .discount-row input { flex: 1; }
+    .summary-badge { background: var(--gradient); color: #fff; border-radius: 999px; padding: .15rem .6rem; font-size: .72rem; font-weight: 700; }
+    .checkout-btn-wrap { margin-top: 1.25rem; }
+    .rx-warning {
+      background: #fef3c7; border: 1px solid #fbbf24; border-radius: var(--radius); padding: .85rem 1rem;
+      font-size: .85rem; color: #92400e; display: flex; align-items: flex-start; gap: .65rem; margin-top: 1rem;
+    }
+    .rx-warning i { margin-top: .1rem; flex-shrink: 0; }
+    .item-tag { font-size: .7rem; font-weight: 700; padding: .15rem .5rem; border-radius: 999px; }
+    .item-tag-rx { background: #fef3c7; color: #92400e; }
+    .item-tag-otc { background: #d1fae5; color: #065f46; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon"><i class="fas fa-pills"></i></div>
+        PharmForYou
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalog.html">Products</a>
+        <a href="cart.html" class="active nav-cart">
+          <i class="fas fa-shopping-cart" style="font-size:1.2rem"></i>
+          <span class="cart-badge show" id="cart-count">0</span>
+        </a>
+        <button id="auth-btn" class="btn-auth">Login / Register</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="container">
+      <h1><i class="fas fa-shopping-cart" style="opacity:.85"></i> Shopping Cart</h1>
+      <p id="cart-subtitle">Loading your cart…</p>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Auth required -->
+    <div id="auth-required" class="empty-state" style="display:none;padding:4rem 0">
+      <div class="empty-state-icon"><i class="fas fa-lock"></i></div>
+      <h3>Please Log In</h3>
+      <p>Sign in to view your shopping cart.</p>
+      <a href="login.html" class="btn btn-primary btn-lg">Login / Register</a>
+    </div>
+
+    <!-- Cart content -->
+    <div id="cart-view" style="display:none">
+      <div class="cart-layout">
+        <!-- Items -->
+        <div>
+          <div id="cart-items" class="space" style="display:flex;flex-direction:column;gap:1rem"></div>
+          <div id="empty-cart" class="empty-state" style="display:none;padding:3rem 0">
+            <div class="empty-state-icon"><i class="fas fa-shopping-cart"></i></div>
+            <h3>Your cart is empty</h3>
+            <p>Browse our catalog and add some medications to get started.</p>
+            <a href="catalog.html" class="btn btn-primary">Continue Shopping</a>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <aside>
+          <div class="order-summary card card-body">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:1rem">
+              Order Summary <span class="summary-badge" id="item-badge">0</span>
+            </h3>
+            <div id="summary-lines">
+              <div class="summary-line"><span style="color:var(--text-muted)">Subtotal</span><span id="sum-subtotal">KES 0.00</span></div>
+              <div class="summary-line"><span style="color:var(--text-muted)">Tax (8%)</span><span id="sum-tax">KES 0.00</span></div>
+              <div class="summary-line" style="color:var(--success)"><span>Discount</span><span id="sum-discount">-KES 0.00</span></div>
+            </div>
+            <div class="summary-total">
+              <span>Total</span><span id="sum-total" style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">KES 0.00</span>
+            </div>
+
+            <!-- Discount -->
+            <div class="discount-section">
+              <label class="form-label" style="margin-bottom:.4rem">Discount Code</label>
+              <div class="discount-row">
+                <input class="form-control" type="text" id="discount-code" placeholder="Enter code…">
+                <button class="btn btn-outline btn-sm" id="apply-discount">Apply</button>
+              </div>
+              <div id="discount-msg" style="font-size:.8rem;margin-top:.35rem"></div>
+            </div>
+
+            <div class="checkout-btn-wrap">
+              <a href="checkout.html" id="checkout-btn" class="btn btn-primary btn-block btn-lg" style="display:none;text-align:center">
+                <i class="fas fa-lock"></i> Proceed to Checkout
+              </a>
+            </div>
+
+            <div id="rx-warning" class="rx-warning" style="display:none">
+              <i class="fas fa-exclamation-triangle"></i>
+              <span>Your cart contains Rx items. A valid prescription will be required at checkout.</span>
+            </div>
+
+            <a href="catalog.html" class="btn btn-ghost btn-block" style="margin-top:.75rem;text-align:center">
+              <i class="fas fa-arrow-left"></i> Continue Shopping
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { getToken, getUser, isAuth, clearAuth, apiFetch, updateCartBadge, showToast, escapeHtml, fmt } from "/js/api.js";
+
+    const authBtn = document.getElementById("auth-btn");
+    const authRequired = document.getElementById("auth-required");
+    const cartView = document.getElementById("cart-view");
+    const cartItemsEl = document.getElementById("cart-items");
+    const emptyCart = document.getElementById("empty-cart");
+    const cartCountEl = document.getElementById("cart-count");
+    const checkoutBtn = document.getElementById("checkout-btn");
+    const rxWarning = document.getElementById("rx-warning");
+
+    function updateAuthBtn() {
+      const user = getUser();
+      if (isAuth() && user) {
+        authBtn.textContent = `Logout (${user.full_name?.split(" ")[0] || "User"})`;
+        authBtn.onclick = () => { clearAuth(); location.reload(); };
+      } else {
+        authBtn.textContent = "Login / Register";
+        authBtn.onclick = () => location.href = "login.html";
+      }
+    }
+
+    async function errorText(res) {
+      try { return (await res.json()).detail || "Error"; } catch { return "Error"; }
+    }
+
+    async function loadCart() {
+      try {
+        const res = await apiFetch("/cart/");
+        if (!res.ok) throw new Error("Failed");
+        const cart = await res.json();
+        renderCart(cart);
+      } catch {
+        cartItemsEl.innerHTML = `<div class="alert alert-danger">Could not load cart. Please refresh.</div>`;
+      }
+    }
+
+    function renderCart(cart) {
+      const items = cart.items || [];
+      const subtitle = document.getElementById("cart-subtitle");
+
+      if (!items.length) {
+        cartItemsEl.style.display = "none";
+        emptyCart.style.display = "block";
+        checkoutBtn.style.display = "none";
+        subtitle.textContent = "Your cart is empty";
+        document.getElementById("item-badge").textContent = "0";
+        updateSummary(cart);
+        return;
+      }
+
+      cartItemsEl.style.display = "flex";
+      emptyCart.style.display = "none";
+      checkoutBtn.style.display = "block";
+      subtitle.textContent = `${items.length} item${items.length !== 1 ? "s" : ""} in your cart`;
+      document.getElementById("item-badge").textContent = String(cart.item_count || items.length);
+
+      const hasRx = items.some(i => i.is_prescription_required);
+      rxWarning.style.display = hasRx ? "flex" : "none";
+
+      cartItemsEl.innerHTML = items.map(item => `
+        <div class="cart-item" data-item-id="${item.id}">
+          <div class="cart-item-icon"><i class="fas fa-pills"></i></div>
+          <div class="cart-item-info">
+            <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+              <div class="cart-item-name">${escapeHtml(item.product_name)}</div>
+              <span class="item-tag ${item.is_prescription_required ? "item-tag-rx" : "item-tag-otc"}">${item.is_prescription_required ? "Rx" : "OTC"}</span>
+            </div>
+            <div class="cart-item-price">${fmt(item.product_price)} each</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" data-minus="${item.id}">−</button>
+            <input class="qty-input" type="number" data-qty="${item.id}" value="${item.quantity}" min="1" max="100">
+            <button class="qty-btn" data-plus="${item.id}">+</button>
+          </div>
+          <div style="text-align:right;min-width:5.5rem">
+            <div class="cart-item-subtotal">${fmt(item.subtotal)}</div>
+            <button class="remove-btn" data-remove="${item.id}"><i class="fas fa-trash-alt"></i> Remove</button>
+          </div>
+        </div>
+      `).join("");
+
+      updateSummary(cart);
+
+      // Update nav badge
+      cartCountEl.textContent = String(cart.item_count || items.length);
+      cartCountEl.classList.add("show");
+    }
+
+    function updateSummary(cart) {
+      document.getElementById("sum-subtotal").textContent = fmt(cart.subtotal || 0);
+      document.getElementById("sum-tax").textContent = fmt(cart.tax_amount || 0);
+      document.getElementById("sum-discount").textContent = `-${fmt(cart.discount_amount || 0)}`;
+      document.getElementById("sum-total").textContent = fmt(cart.total || 0);
+    }
+
+    async function updateQty(id, qty) {
+      if (qty < 1) { await removeItem(id); return; }
+      const res = await apiFetch(`/cart/items/${id}`, { method: "PUT", body: JSON.stringify({ quantity: qty }) });
+      if (res.ok) await loadCart();
+      else showToast("Failed to update quantity", "error");
+    }
+
+    async function removeItem(id) {
+      const res = await apiFetch(`/cart/items/${id}`, { method: "DELETE" });
+      if (res.ok) { showToast("Item removed", "success"); await loadCart(); }
+      else showToast("Failed to remove item", "error");
+    }
+
+    // Event delegation
+    cartItemsEl.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-plus]")) {
+        const id = e.target.closest("[data-plus]").dataset.plus;
+        const input = cartItemsEl.querySelector(`input[data-qty="${id}"]`);
+        await updateQty(Number(id), Number(input.value) + 1);
+      } else if (e.target.closest("[data-minus]")) {
+        const id = e.target.closest("[data-minus]").dataset.minus;
+        const input = cartItemsEl.querySelector(`input[data-qty="${id}"]`);
+        await updateQty(Number(id), Number(input.value) - 1);
+      } else if (e.target.closest("[data-remove]")) {
+        const id = e.target.closest("[data-remove]").dataset.remove;
+        await removeItem(Number(id));
+      }
+    });
+
+    cartItemsEl.addEventListener("change", async (e) => {
+      const input = e.target.closest("[data-qty]");
+      if (input) await updateQty(Number(input.dataset.qty), Number(input.value));
+    });
+
+    // Discount
+    document.getElementById("apply-discount").addEventListener("click", async () => {
+      const code = document.getElementById("discount-code").value.trim();
+      const msgEl = document.getElementById("discount-msg");
+      if (!code) { msgEl.textContent = "Please enter a code."; msgEl.style.color = "var(--danger)"; return; }
+      const res = await apiFetch("/cart/apply-discount", { method: "POST", body: JSON.stringify({ code }) });
+      if (res.ok) {
+        const data = await res.json();
+        msgEl.textContent = `✓ Discount applied! Saving ${fmt(data.discount_amount)}`;
+        msgEl.style.color = "var(--success)";
+        showToast("Discount applied!", "success");
+        await loadCart();
+      } else {
+        const j = await res.json().catch(() => ({}));
+        msgEl.textContent = j.detail || "Invalid code.";
+        msgEl.style.color = "var(--danger)";
+        showToast(j.detail || "Invalid discount code", "error");
+      }
+    });
+
+    // Init
+    updateAuthBtn();
+    if (!isAuth()) {
+      authRequired.style.display = "block";
+      cartView.style.display = "none";
+    } else {
+      cartView.style.display = "block";
+      loadCart();
+    }
+  </script>
+</body>
+</html>
