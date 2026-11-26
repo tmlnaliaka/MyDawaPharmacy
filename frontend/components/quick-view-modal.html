@@ -6,15 +6,15 @@
     </button>
     <div class="qv-body" style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
       <div class="qv-image">
-        <div style="width:100%;aspect-ratio:1;border-radius:1.25rem;background:var(--gradient-soft);display:flex;align-items:center;justify-content:center;font-size:5rem;color:var(--primary)">
+        <div style="width:100%;aspect-ratio:1;border-radius:var(--radius-lg);background:var(--color-primary-soft);display:flex;align-items:center;justify-content:center;font-size:3rem;color:var(--color-primary)">
           <i class="fas fa-pills" id="qv-icon"></i>
         </div>
       </div>
       <div class="qv-details">
         <span class="badge" id="qv-badge">OTC</span>
-        <h2 id="qv-name" style="font-size:1.5rem;margin:.5rem 0">Product Name</h2>
-        <div id="qv-price" style="font-size:1.8rem;font-weight:900;color:var(--primary-dark)">KES 0.00</div>
-        <div id="qv-description" style="color:var(--text-muted);margin:.75rem 0;font-size:.92rem">Description</div>
+        <h2 id="qv-name" style="font-size:var(--text-xl);margin:var(--space-2) 0">Product Name</h2>
+        <div id="qv-price" style="font-size:var(--text-xl);font-weight:700;color:var(--color-text)">KES 0.00</div>
+        <div id="qv-description" style="color:var(--color-text-secondary);margin:var(--space-3) 0;font-size:var(--text-sm)">Description</div>
         <div id="qv-meta" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem"></div>
         <div id="qv-stock" class="product-stock stock-ok" style="margin-bottom:1rem"><i class="fas fa-check-circle"></i> In Stock</div>
         <div style="display:flex;gap:.75rem;align-items:center;margin:1.25rem 0">
@@ -36,12 +36,12 @@
 </div>
 
 <style>
-.quick-view-modal { position:relative; padding:2rem; }
-.qty-control { display:flex;align-items:center;gap:.4rem; }
-.qty-btn { width:2.2rem;height:2.2rem;border-radius:.7rem;background:var(--primary-soft);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.15rem;cursor:pointer;transition:all .15s;border:none; }
-.qty-btn:hover { background:var(--primary);color:#fff; }
-.qty-input { width:3.5rem;text-align:center;border:2px solid var(--border);border-radius:.75rem;padding:.3rem;font-weight:800;font-size:.92rem;outline:none; }
-.qty-input:focus { border-color:var(--primary); }
+.quick-view-modal { position:relative; padding:var(--space-6); }
+.qty-control { display:flex;align-items:center;gap:var(--space-2); }
+.qty-btn { width:32px;height:32px;border-radius:var(--radius-sm);background:var(--color-surface-alt);color:var(--color-text);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:var(--text-base);cursor:pointer; }
+.qty-btn:hover { border-color:var(--color-primary);color:var(--color-primary); }
+.qty-input { width:52px;text-align:center;border:1px solid var(--color-border-strong);border-radius:var(--radius-sm);padding:var(--space-1);font-weight:600;font-size:var(--text-sm);outline:none; }
+.qty-input:focus { border-color:var(--color-primary); }
 
 @media (max-width:640px) {
   .qv-body { grid-template-columns:1fr; }
