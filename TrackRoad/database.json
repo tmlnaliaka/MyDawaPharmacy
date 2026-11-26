@@ -1,0 +1,340 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "admin123",
+      "role": "admin",
+      "stage": "Roysambu",
+      "joinedAt": "2026-03-17T04:21:43.996Z",
+      "reports": 0
+    },
+    {
+      "id": 2,
+      "username": "wanjiku",
+      "password": "pass123",
+      "role": "user",
+      "stage": "Githurai 44",
+      "joinedAt": "2026-03-17T04:21:43.998Z",
+      "reports": 5
+    },
+    {
+      "id": 3,
+      "username": "kamau",
+      "password": "pass123",
+      "role": "user",
+      "stage": "Kasarani",
+      "joinedAt": "2026-03-17T04:21:43.998Z",
+      "reports": 0
+    }
+  ],
+  "stages": [
+    {
+      "id": "cbd",
+      "name": "Town CBD (GPO)",
+      "km": 0,
+      "order": 1
+    },
+    {
+      "id": "pangani",
+      "name": "Pangani Stage",
+      "km": 3,
+      "order": 2
+    },
+    {
+      "id": "muthaiga",
+      "name": "Muthaiga",
+      "km": 5,
+      "order": 3
+    },
+    {
+      "id": "roysambu",
+      "name": "Roysambu",
+      "km": 9,
+      "order": 4
+    },
+    {
+      "id": "mirema",
+      "name": "Mirema",
+      "km": 10,
+      "order": 5
+    },
+    {
+      "id": "kasarani",
+      "name": "Kasarani",
+      "km": 11,
+      "order": 6
+    },
+    {
+      "id": "githurai44",
+      "name": "Githurai 44",
+      "km": 13,
+      "order": 7
+    },
+    {
+      "id": "githurai45",
+      "name": "Githurai 45",
+      "km": 14,
+      "order": 8
+    },
+    {
+      "id": "kahawawest",
+      "name": "Kahawa West",
+      "km": 16,
+      "order": 9
+    },
+    {
+      "id": "kahawasukari",
+      "name": "Kahawa Sukari",
+      "km": 17,
+      "order": 10
+    },
+    {
+      "id": "claycity",
+      "name": "Clay City",
+      "km": 19,
+      "order": 11
+    },
+    {
+      "id": "ruiru",
+      "name": "Ruiru",
+      "km": 26,
+      "order": 12
+    },
+    {
+      "id": "juja",
+      "name": "Juja",
+      "km": 34,
+      "order": 13
+    },
+    {
+      "id": "thika",
+      "name": "Thika Town",
+      "km": 45,
+      "order": 14
+    }
+  ],
+  "sightings": [
+    {
+      "stageId": "cbd",
+      "vehicleType": "matatu",
+      "count": 4,
+      "crowd": "Long 😤",
+      "reporter": "kamau",
+      "timestamp": "2026-03-17T04:18:43.998Z"
+    },
+    {
+      "stageId": "cbd",
+      "vehicleType": "bus",
+      "count": 2,
+      "crowd": "Long 😤",
+      "reporter": "kamau",
+      "timestamp": "2026-03-17T04:16:43.998Z"
+    },
+    {
+      "stageId": "pangani",
+      "vehicleType": "matatu",
+      "count": 3,
+      "crowd": "Moderate 😐",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T04:13:43.998Z"
+    },
+    {
+      "stageId": "pangani",
+      "vehicleType": "motorbike",
+      "count": 6,
+      "crowd": "Short 😊",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T04:13:43.998Z"
+    },
+    {
+      "stageId": "roysambu",
+      "vehicleType": "matatu",
+      "count": 5,
+      "crowd": "Short 😊",
+      "reporter": "admin",
+      "timestamp": "2026-03-17T04:19:43.998Z"
+    },
+    {
+      "stageId": "roysambu",
+      "vehicleType": "bus",
+      "count": 1,
+      "crowd": "Moderate 😐",
+      "reporter": "admin",
+      "timestamp": "2026-03-17T04:17:43.998Z"
+    },
+    {
+      "stageId": "kasarani",
+      "vehicleType": "matatu",
+      "count": 0,
+      "crowd": "Empty",
+      "reporter": "admin",
+      "timestamp": "2026-03-17T03:59:43.998Z"
+    },
+    {
+      "stageId": "githurai44",
+      "vehicleType": "matatu",
+      "count": 2,
+      "crowd": "Long 😤",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T04:07:43.998Z"
+    },
+    {
+      "stageId": "githurai44",
+      "vehicleType": "motorbike",
+      "count": 4,
+      "crowd": "Short 😊",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T04:07:43.998Z"
+    },
+    {
+      "stageId": "githurai45",
+      "vehicleType": "matatu",
+      "count": 3,
+      "crowd": "Moderate 😐",
+      "reporter": "kamau",
+      "timestamp": "2026-03-17T04:15:43.998Z"
+    },
+    {
+      "stageId": "claycity",
+      "vehicleType": "matatu",
+      "count": 1,
+      "crowd": "Short 😊",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T04:03:43.998Z"
+    },
+    {
+      "stageId": "thika",
+      "vehicleType": "matatu",
+      "count": 4,
+      "crowd": "Moderate 😐",
+      "reporter": "admin",
+      "timestamp": "2026-03-17T04:10:43.998Z"
+    },
+    {
+      "stageId": "thika",
+      "vehicleType": "bus",
+      "count": 3,
+      "crowd": "Short 😊",
+      "reporter": "admin",
+      "timestamp": "2026-03-17T04:10:43.998Z"
+    },
+    {
+      "stageId": "thika",
+      "vehicleType": "motorbike",
+      "count": 8,
+      "crowd": "Short 😊",
+      "reporter": "kamau",
+      "timestamp": "2026-03-17T04:12:43.998Z"
+    },
+    {
+      "stageId": "roysambu",
+      "vehicleType": "matatu",
+      "count": 3,
+      "crowd": "Short",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T05:40:50.166Z"
+    },
+    {
+      "stageId": "kahawawest",
+      "vehicleType": "motorbike",
+      "count": 5,
+      "crowd": "Short",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T05:58:54.407Z"
+    },
+    {
+      "stageId": "kahawawest",
+      "vehicleType": "bus",
+      "count": 2,
+      "crowd": "Long",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T05:59:19.718Z"
+    },
+    {
+      "stageId": "pangani",
+      "vehicleType": "bus",
+      "count": 3,
+      "crowd": "Long",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T07:09:14.161Z"
+    },
+    {
+      "stageId": "muthaiga",
+      "vehicleType": "bus",
+      "count": 4,
+      "crowd": "Short",
+      "reporter": "wanjiku",
+      "timestamp": "2026-03-17T08:36:31.843Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": 1,
+      "stageId": "roysambu",
+      "username": "kamau",
+      "text": "Very fast today, got in 5 minutes!",
+      "timestamp": "2026-03-17T04:16:43.998Z",
+      "likes": 3
+    },
+    {
+      "id": 2,
+      "stageId": "cbd",
+      "username": "wanjiku",
+      "text": "Long queue, leave early commuters.",
+      "timestamp": "2026-03-17T04:09:43.998Z",
+      "likes": 7
+    },
+    {
+      "id": 3,
+      "stageId": "githurai44",
+      "username": "admin",
+      "text": "Route 44 and 45 both running well.",
+      "timestamp": "2026-03-17T04:01:43.998Z",
+      "likes": 2
+    }
+  ],
+  "notifications": [
+    {
+      "id": 1,
+      "username": null,
+      "message": "📡 wanjiku spotted 3 matatu(s) at roysambu",
+      "read": false,
+      "timestamp": "2026-03-17T05:40:50.196Z"
+    },
+    {
+      "id": 2,
+      "username": null,
+      "message": "📡 wanjiku spotted 5 motorbike(s) at kahawawest",
+      "read": false,
+      "timestamp": "2026-03-17T05:58:54.435Z"
+    },
+    {
+      "id": 3,
+      "username": null,
+      "message": "📡 wanjiku spotted 2 bus(s) at kahawawest",
+      "read": false,
+      "timestamp": "2026-03-17T05:59:19.740Z"
+    },
+    {
+      "id": 4,
+      "username": null,
+      "message": "📡 wanjiku spotted 3 bus(s) at pangani",
+      "read": false,
+      "timestamp": "2026-03-17T07:09:14.185Z"
+    },
+    {
+      "id": 5,
+      "username": null,
+      "message": "📡 wanjiku spotted 4 bus(s) at muthaiga",
+      "read": false,
+      "timestamp": "2026-03-17T08:36:31.863Z"
+    }
+  ],
+  "upvotes": [],
+  "nextId": {
+    "user": 4,
+    "comment": 4,
+    "notif": 6
+  }
+}
