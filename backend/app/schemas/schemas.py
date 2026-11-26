@@ -130,7 +130,7 @@ class OrderItemCreate(OrderItemBase):
 class OrderItem(OrderItemBase):
     id: int
     unit_price: float
-    product_name: str
+    product_name: Optional[str] = None
     is_verified: bool = False
     model_config = ConfigDict(from_attributes=True)
 
