@@ -85,33 +85,9 @@ class PaymentRetryService:
                 }
             
             elif payment.payment_method == PaymentMethodType.CARD:
-                # For cards, we would retry with the payment gateway
-                # For now, simulate success
-                payment.status = PaymentStatus.SUCCESS
-                payment.completed_at = datetime.now()
-                
-                # Update order status
-                order = payment.order
-                if order:
-                    order.status = "PAID_AWAITING_DISPATCH"
-                    
-                    # Update inventory
-                    from app.models.models import Inventory
-                    for item in order.items:
-                        inv = db.query(Inventory).filter(
-                            Inventory.product_id == item.product_id
-                        ).first()
-                        if inv:
-                            inv.reserved_quantity = max(inv.reserved_quantity - item.quantity, 0)
-                            inv.quantity_on_hand = max(inv.quantity_on_hand - item.quantity, 0)
-                
-                db.commit()
-                
-                return {
-                    "success": True,
-                    "message": "Payment retry successful",
-                    "payment_id": payment.id
-                }
+                raise ValueError(
+                    "Card payments cannot be retried automatically; please re-submit card details at checkout"
+                )
             
             else:
                 raise ValueError(f"Retry not supported for payment method: {payment.payment_method}")

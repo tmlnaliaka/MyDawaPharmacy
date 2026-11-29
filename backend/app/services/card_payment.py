@@ -234,8 +234,11 @@ class CardPaymentService:
                     db=db
                 )
             
-            # Process payment - auto-approve for testing purposes
-            # In production, this would integrate with actual payment gateway
+            # Fail closed in production if no live payment gateway secret is configured
+            if self.environment.lower() == "production" and not self.secret_key:
+                raise RuntimeError("Card payment gateway is not configured for production")
+
+            # Process payment in sandbox/development (in production, delegate to configured gateway)
             if fraud_score <= 50:
                 payment.status = PaymentStatus.SUCCESS
                 payment.completed_at = datetime.now()
