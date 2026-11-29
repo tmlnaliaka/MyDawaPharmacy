@@ -42,7 +42,7 @@ export async function apiFetch(path, options = {}) {
 
 export function formatCurrency(value) {
   const n = typeof value === "string" ? parseFloat(value) : value;
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n || 0);
+  return new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES" }).format(n || 0);
 }
 
 export function escapeHtml(value) {
