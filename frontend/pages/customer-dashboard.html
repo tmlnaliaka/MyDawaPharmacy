@@ -115,6 +115,28 @@
             </div>
           </div>
         </div>
+
+        <!-- Consultations -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-user-md"></i></div>
+            <h3>My Consultations</h3>
+          </div>
+          <div class="card-body">
+            <div id="consultations-list"><p>Loading consultations...</p></div>
+          </div>
+        </div>
+
+        <!-- HIV Test Submissions -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-heartbeat"></i></div>
+            <h3>HIV Test Submissions</h3>
+          </div>
+          <div class="card-body">
+            <div id="hiv-tests-list"><p>Loading submissions...</p></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -203,10 +225,64 @@
       }
     }
 
+    async function loadConsultations() {
+      const el = document.getElementById("consultations-list");
+      try {
+        const res = await apiFetch("/doctor/consultations");
+        if (!res.ok) throw new Error();
+        const items = await res.json();
+        if (!items.length) {
+          el.innerHTML = `<p>No consultations booked yet. <a href="consultation-booking.html" style="color:var(--color-primary);font-weight:600">Book one</a></p>`;
+          return;
+        }
+        el.innerHTML = items.slice(0, 5).map(c => `
+          <div class="order-item">
+            <div class="order-info">
+              <strong>${escapeHtml(c.consultation_type || "general")} (${escapeHtml(c.mode || "video")})</strong>
+              <span class="order-status order-status--${escapeHtml((c.status || "pending").toLowerCase())}">${escapeHtml(c.status || "pending")}</span>
+            </div>
+            <div class="order-details">
+              <span>${escapeHtml(c.preferred_date || "")} ${escapeHtml(c.preferred_time || "")}</span>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        el.innerHTML = "<p>Could not load consultations.</p>";
+      }
+    }
+
+    async function loadHivTests() {
+      const el = document.getElementById("hiv-tests-list");
+      try {
+        const res = await apiFetch("/hiv-tests/my");
+        if (!res.ok) throw new Error();
+        const items = await res.json();
+        if (!items.length) {
+          el.innerHTML = `<p>No HIV test submissions yet. <a href="hiv-test-upload.html" style="color:var(--color-primary);font-weight:600">Upload results</a></p>`;
+          return;
+        }
+        el.innerHTML = items.slice(0, 5).map(s => `
+          <div class="order-item">
+            <div class="order-info">
+              <strong>${escapeHtml(s.facility)} (${escapeHtml(s.test_type)})</strong>
+              <span class="order-status order-status--${s.status === "REVIEWED" ? "approved" : "pending"}">${escapeHtml(s.status)}</span>
+            </div>
+            <div class="order-details">
+              <span>${escapeHtml(s.test_date)}</span>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        el.innerHTML = "<p>Could not load submissions.</p>";
+      }
+    }
+
     // Initialize
     loadUserInfo();
     updateCartBadge();
     loadOrders();
+    loadConsultations();
+    loadHivTests();
     document.getElementById("footer-year").textContent = new Date().getFullYear();
   </script>
 
