@@ -1,159 +1,207 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Order Detail – PharmForYou</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <title>Order Detail - PharmForYou</title>
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    body { font-family: var(--font); background: var(--color-bg); color: var(--color-text); }
-    .sidebar-bg { background: var(--color-ink); }
-    .primary-color { color: var(--color-primary-border); }
-    .primary-bg { background-color: var(--color-primary); }
-    .gradient-bg { background: var(--color-primary); }
-    .gradient-bg:hover { background: var(--color-primary-hover); }
-    .card-shadow { border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
-    .status-pending { background: var(--color-warning-soft); color: var(--color-accent-text); }
-    .status-approved { background: var(--color-success-soft); color: var(--color-success); }
-    .status-rejected { background: var(--color-danger-soft); color: var(--color-danger); }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-text-secondary);
+    }
+
+    .detail-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      max-width: 880px;
+    }
+
+    .detail-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+    }
+
+    .detail-meta-item small {
+      display: block;
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .detail-meta-item strong {
+      font-size: var(--text-sm);
+      color: var(--color-text);
+    }
+
+    .detail-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-3);
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
-<body class="bg-gray-100">
-  <div class="flex h-screen">
-    <!-- Sidebar -->
-    <aside class="sidebar-bg w-64 text-white p-4 hidden md:block">
-      <div class="flex items-center space-x-3 mb-8">
-        <i class="fas fa-prescription-bottle-alt text-3xl primary-color"></i>
-        <h1 class="text-xl font-bold">Pharm<span class="primary-color">ForYou</span></h1>
+
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-plus"></i></div>
+        <span class="sidebar-logo-text">PharmForYou</span>
       </div>
-      <nav class="space-y-2">
-        <a href="dashboard.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition"><i class="fas fa-home"></i><span>Dashboard</span></a>
-        <a href="inventory.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition"><i class="fas fa-boxes"></i><span>Inventory</span></a>
-        <a href="audit-logs.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition"><i class="fas fa-history"></i><span>Audit Logs</span></a>
-        <button id="logout-btn" class="w-full flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition mt-auto"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link active"><i class="fas fa-home"></i><span>Dashboard</span></a>
+        <a href="inventory.html" class="sidebar-link"><i class="fas fa-boxes"></i><span>Inventory</span></a>
+        <a href="audit-logs.html" class="sidebar-link"><i class="fas fa-history"></i><span>Audit Logs</span></a>
       </nav>
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="sidebar-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+      </div>
     </aside>
-    <main class="flex-1 overflow-y-auto">
-      <header class="bg-white border-b border-slate-200 p-4 flex justify-between items-center">
-        <h2 class="text-xl font-bold text-slate-900">Order Detail</h2>
-        <div class="flex items-center space-x-3">
-          <span class="text-sm text-slate-700 font-medium" id="pharmacist-name"></span>
-          <div class="w-9 h-9 primary-bg rounded-full flex items-center justify-center text-white text-sm font-semibold" id="pharmacist-id"></div>
+
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <div style="display:flex;align-items:center;gap:var(--space-3)">
+          <a href="dashboard.html" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+          <h2 style="font-size:var(--text-xl)">Order Detail</h2>
+        </div>
+        <div class="user-chip">
+          <span id="pharmacist-name">Pharmacist</span>
+          <div class="avatar" id="pharmacist-id">P</div>
         </div>
       </header>
-      <section class="p-6" id="content">
-        <div id="loading" class="text-center py-10 text-gray-500">Loading order…</div>
-        <div id="auth-required" class="hidden text-center py-20 text-gray-500">
-          <i class="fas fa-lock text-6xl mb-4"></i>
-          <p class="text-xl mb-4">Please log in as a pharmacist</p>
-          <a href="login.html" class="gradient-bg text-white px-6 py-3 rounded-full font-bold">Login / Register</a>
+
+      <section class="dashboard-content" id="content">
+        <div id="loading" class="empty-state">
+          <p>Loading order...</p>
         </div>
-        <div id="order-detail" class="hidden"></div>
+        <div id="auth-required" class="empty-state hidden">
+          <div class="empty-state-icon"><i class="fas fa-lock"></i></div>
+          <h3>Staff Access Required</h3>
+          <p>Please log in as a pharmacist or administrator.</p>
+          <a href="login.html" class="btn btn-primary">Login</a>
+        </div>
+        <div id="order-detail" class="detail-stack hidden"></div>
       </section>
     </main>
   </div>
+
   <div id="toast-container"></div>
+
   <script type="module">
-    const API_BASE = "/api/v1";
-    const getToken = () => localStorage.getItem("pfy_token");
-    const getUser = () => { try { return JSON.parse(localStorage.getItem("pfy_user")); } catch { return null; } };
-    const logout = () => { localStorage.removeItem("pfy_token"); localStorage.removeItem("pfy_user"); };
-    const showToast = (msg, type = "info") => {
-      const c = document.getElementById("toast-container");
-      if (!c) return;
-      const colors = { success: "bg-emerald-600", error: "bg-rose-600", info: "bg-sky-600" };
-      const t = document.createElement("div");
-      t.className = `fixed bottom-4 right-4 z-50 ${colors[type]||colors.info} text-white px-5 py-3 rounded-xl shadow-lg`;
-      t.textContent = msg; c.appendChild(t); setTimeout(() => t.remove(), 3000);
-    };
-    const logoutBtn = document.getElementById("logout-btn");
-    logoutBtn.addEventListener("click", () => { logout(); location.href = "index.html"; });
+    import { getUser, clearAuth, isAuth, apiFetch, showToast, escapeHtml, fmt } from "/js/api.js";
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearAuth();
+      location.href = "index.html";
+    });
+
     const params = new URLSearchParams(window.location.search);
     const orderId = params.get("id");
     const loading = document.getElementById("loading");
     const authRequired = document.getElementById("auth-required");
     const detailDiv = document.getElementById("order-detail");
 
-    async function apiFetch(path, opts = {}) {
-      const headers = { ...(opts.headers||{}), "Content-Type": "application/json" };
-      const token = getToken();
-      if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(API_BASE + path, { ...opts, headers });
-      if (res.status === 401) { logout(); location.href = "login.html"; }
-      return res;
-    }
-    function escapeHtml(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;");}
     async function loadOrder() {
-      if (!getToken()) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
+      if (!isAuth()) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
       try {
         const res = await apiFetch(`/pharmacist/order/${orderId}`);
         if (!res.ok) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
         const data = await res.json();
         loading.classList.add("hidden");
-        const order = data.order;
-        const prescription = data.prescription;
-        const items = data.items;
+
+        const { order, prescription, items } = data;
         const user = getUser();
-        document.getElementById("pharmacist-name").textContent = user?.full_name || "Pharmacist";
-        document.getElementById("pharmacist-id").textContent = (user?.full_name || "P").slice(0, 1).toUpperCase();
-        // Build detail HTML
-        let html = `<div class="bg-white rounded-xl card-shadow p-6 mb-6">
-          <h3 class="text-xl font-bold mb-2">Order #${escapeHtml(order.order_number)}</h3>
-          <p class="text-sm text-gray-600 mb-2">Customer: ${escapeHtml(order.customer_name || "Unknown")}</p>
-          <p class="text-sm text-gray-600 mb-2">Status: <span class="${escapeHtml(order.status.toLowerCase())}">${escapeHtml(order.status)}</span></p>
-          <p class="text-sm text-gray-600 mb-2">Total: ${new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(order.total_amount)}</p>
-          ${order.created_at ? `<p class="text-sm text-gray-600">Created: ${escapeHtml(new Date(order.created_at).toLocaleString())}</p>` : ""}
-        </div>`;
+        const name = user?.full_name || "Pharmacist";
+        document.getElementById("pharmacist-name").textContent = name;
+        document.getElementById("pharmacist-id").textContent = name.slice(0, 1).toUpperCase();
+
+        let html = `
+          <div class="card card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap">
+              <h3 style="font-size:var(--text-lg)">Order #${escapeHtml(order.order_number)}</h3>
+              <span class="badge badge-pending">${escapeHtml(order.status)}</span>
+            </div>
+            <div class="detail-meta">
+              <div class="detail-meta-item"><small>Customer</small><strong>${escapeHtml(order.customer_name || "Unknown")}</strong></div>
+              <div class="detail-meta-item"><small>Total</small><strong>${fmt(order.total_amount)}</strong></div>
+              ${order.created_at ? `<div class="detail-meta-item"><small>Created</small><strong>${escapeHtml(new Date(order.created_at).toLocaleString())}</strong></div>` : ""}
+            </div>
+          </div>
+        `;
+
         if (prescription) {
-          html += `<div class="bg-white rounded-xl card-shadow p-6 mb-6">
-            <h4 class="text-lg font-semibold mb-2">Prescription</h4>
-            <p class="text-sm text-gray-600 mb-2">Verification: <span class="${escapeHtml(prescription.verification_status.toLowerCase())}">${escapeHtml(prescription.verification_status)}</span></p>
-            <p class="text-sm text-gray-600 mb-2">File: ${escapeHtml(prescription.original_filename)}</p>
-            ${prescription.rejection_reason ? `<p class="text-sm text-gray-600">Reason: ${escapeHtml(prescription.rejection_reason)}</p>` : ""}
-          </div>`;
+          html += `
+            <div class="card card-body">
+              <h4 style="font-size:var(--text-base);margin-bottom:var(--space-3)">Prescription</h4>
+              <p style="font-size:var(--text-sm);color:var(--color-text-secondary)">Status: <span class="badge badge-info">${escapeHtml(prescription.verification_status)}</span></p>
+              <p style="font-size:var(--text-sm);color:var(--color-text-secondary);margin-top:8px">File: ${escapeHtml(prescription.original_filename)}</p>
+              ${prescription.rejection_reason ? `<p style="font-size:var(--text-sm);color:var(--color-danger);margin-top:8px">Reason: ${escapeHtml(prescription.rejection_reason)}</p>` : ""}
+            </div>
+          `;
         }
-        html += `<div class="bg-white rounded-xl card-shadow p-6">
-          <h4 class="text-lg font-semibold mb-4">Items</h4>
-          <table class="w-full">
-            <thead><tr class="border-b"><th class="text-left py-2">Product</th><th class="text-center py-2">Qty</th><th class="text-right py-2">Unit Price</th></tr></thead>
-            <tbody>`;
-        items.forEach(i=>{
-          html += `<tr class="border-b"><td class="py-2">${escapeHtml(i.product_name || i.product_id)}</td><td class="text-center py-2">${escapeHtml(i.quantity)}</td><td class="text-right py-2">${new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(i.unit_price)}</td></tr>`;
-        });
-        html += `</tbody></table></div>`;
-        // Action buttons
-        html += `<div class="flex justify-end space-x-3 mt-4">
-          <button class="verify-btn gradient-bg text-white px-4 py-2 rounded" data-id="${order.id}"><i class="fas fa-check mr-1"></i>Approve</button>
-          <button class="reject-btn px-4 py-2 border border-gray-300 rounded" data-id="${order.id}"><i class="fas fa-times mr-1"></i>Reject</button>
-        </div>`;
+
+        html += `
+          <div class="card">
+            <div class="card-header"><h4 style="font-size:var(--text-base)">Order Items</h4></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Product</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit Price</th></tr></thead>
+                <tbody>
+                  ${items.map(i => `
+                    <tr>
+                      <td>${escapeHtml(i.product_name || i.product_id)}</td>
+                      <td style="text-align:center">${escapeHtml(i.quantity)}</td>
+                      <td style="text-align:right">${fmt(i.unit_price)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-outline reject-btn" data-id="${order.id}">Reject Order</button>
+            <button class="btn btn-primary verify-btn" data-id="${order.id}">Approve Order</button>
+          </div>
+        `;
+
         detailDiv.innerHTML = html;
         detailDiv.classList.remove("hidden");
-      } catch(e){
+      } catch {
         loading.classList.add("hidden");
-        detailDiv.innerHTML = `<div class="text-center py-10 text-rose-600">Could not load order.</div>`;
+        detailDiv.innerHTML = `<div class="alert alert-danger">Could not load order details.</div>`;
         detailDiv.classList.remove("hidden");
       }
     }
 
-    // Handle verify/reject clicks
-    document.addEventListener("click", async e=>{
+    document.addEventListener("click", async (e) => {
       const btn = e.target.closest("button");
-      if(!btn) return;
-      const orderId = btn.dataset.id;
-      if(!orderId) return;
-      if(btn.classList.contains("verify-btn")){
-        const res = await apiFetch("/pharmacist/verify-order",{method:"POST",body:JSON.stringify({order_id: Number(orderId), action:"APPROVE"})});
-        if(res.ok){ showToast("Order approved","success"); loadOrder(); }
-      }
-      if(btn.classList.contains("reject-btn")){
-        const notes = prompt("Reason for rejection (optional):");
-        const res = await apiFetch("/pharmacist/verify-order",{method:"POST",body:JSON.stringify({order_id: Number(orderId), action:"REJECT", notes: notes||"Rejected"})});
-        if(res.ok){ showToast("Order rejected","success"); loadOrder(); }
+      if (!btn || !btn.dataset.id) return;
+      const id = Number(btn.dataset.id);
+      if (btn.classList.contains("verify-btn")) {
+        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: id, action: "APPROVE" }) });
+        if (res.ok) { showToast("Order approved", "success"); loadOrder(); }
+      } else if (btn.classList.contains("reject-btn")) {
+        const notes = prompt("Reason for rejection (optional):") || "Rejected";
+        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: id, action: "REJECT", notes }) });
+        if (res.ok) { showToast("Order rejected", "success"); loadOrder(); }
       }
     });
-    document.addEventListener("DOMContentLoaded", loadOrder);
+
+    loadOrder();
   </script>
 </body>
+
 </html>
