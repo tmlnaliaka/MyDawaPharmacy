@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.v1.endpoints.auth import get_current_active_user
 from app.core.config import settings
 from app.core.middleware import sanitize_text
+from app.core.upload_security import validate_upload_magic_bytes
 from app.db.base import get_db
 from app.models.models import HIVTestSubmission, User
 from app.services.audit import create_audit_log
@@ -77,6 +78,7 @@ async def upload_hiv_test(
     content = await file.read()
     if len(content) > 10 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File too large. Max 10MB.")
+    validate_upload_magic_bytes(ext, content)
 
     upload_dir = _hiv_upload_dir()
     os.makedirs(upload_dir, exist_ok=True)
