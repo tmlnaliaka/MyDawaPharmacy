@@ -52,7 +52,7 @@ class MpesaService:
             "Content-Type": "application/json"
         }
         
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(10.0, connect=5.0)) as client:
             response = await client.get(self.auth_url, headers=headers)
             response.raise_for_status()
             data = response.json()
@@ -92,21 +92,20 @@ class MpesaService:
             timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
             password = self.generate_password(timestamp)
             
-            # Generate unique IDs
-            merchant_request_id = str(uuid.uuid4())
-            checkout_request_id = str(uuid.uuid4())
-            
             # Prepare STK push payload
+            callback_url = f"{self.callback_url}/api/v1/payments/mpesa/callback"
+            if settings.MPESA_CALLBACK_SECRET:
+                callback_url = f"{callback_url}?secret={settings.MPESA_CALLBACK_SECRET}"
             payload = {
                 "BusinessShortCode": self.shortcode,
                 "Password": password,
                 "Timestamp": timestamp,
                 "TransactionType": "CustomerPayBillOnline",
-                "Amount": int(amount),
+                "Amount": int(round(amount)),
                 "PartyA": phone_number,
                 "PartyB": self.shortcode,
                 "PhoneNumber": phone_number,
-                "CallBackURL": f"{self.callback_url}/api/v1/payments/mpesa/callback",
+                "CallBackURL": callback_url,
                 "AccountReference": f"ORD-{order_id}",
                 "TransactionDesc": f"Payment for Order {order_id}"
             }
@@ -116,10 +115,14 @@ class MpesaService:
                 "Content-Type": "application/json"
             }
             
-            async with httpx.AsyncClient(timeout=30.0) as client:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0)) as client:
                 response = await client.post(self.stk_push_url, json=payload, headers=headers)
                 response.raise_for_status()
                 data = response.json()
+
+                # Persist Safaricom's returned IDs so inbound callbacks match this transaction
+                merchant_request_id = data.get("MerchantRequestID") or str(uuid.uuid4())
+                checkout_request_id = data.get("CheckoutRequestID") or str(uuid.uuid4())
                 
                 # Create payment record
                 payment = Payment(
