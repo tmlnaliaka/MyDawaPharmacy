@@ -161,6 +161,8 @@ def _status_value(status):
 
 @router.post("/orders/{order_id}/mock-checkout")
 def mock_checkout_order(order_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+    if settings.ENVIRONMENT.lower() == "production" and not settings.DEMO_MODE:
+        raise HTTPException(status_code=404, detail="Not found")
     order = db.query(OrderModel).filter(OrderModel.id == order_id, OrderModel.user_id == current_user.id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
