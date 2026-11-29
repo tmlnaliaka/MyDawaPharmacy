@@ -1,146 +1,117 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audit Logs - PharmForYou</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/main.css">
-    <style>
-        body { font-family: var(--font); background: var(--color-bg); color: var(--color-text); }
-        .sidebar-bg { background: var(--color-ink); }
-        .primary-color { color: var(--color-primary-border); }
-        .primary-bg { background-color: var(--color-primary); }
-        .gradient-bg { background: var(--color-primary); }
-        .gradient-bg:hover { background: var(--color-primary-hover); }
-        .card-shadow { border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Logs - PharmForYou</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .user-chip { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-secondary); }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="bg-gray-100">
-    <div class="flex h-screen">
-        <aside class="sidebar-bg w-64 text-white p-4 hidden md:block">
-            <div class="flex items-center space-x-3 mb-8">
-                <i class="fas fa-prescription-bottle-alt text-3xl primary-color"></i>
-                <h1 class="text-xl font-bold">Pharm<span class="primary-color">ForYou</span></h1>
-            </div>
-            <nav class="space-y-2">
-                <a href="dashboard.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="inventory.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition">
-                    <i class="fas fa-boxes"></i>
-                    <span>Inventory</span>
-                </a>
-                <a href="audit-logs.html" class="flex items-center space-x-3 p-3 rounded-lg bg-white bg-opacity-10 primary-color">
-                    <i class="fas fa-history"></i>
-                    <span>Audit Logs</span>
-                </a>
-            </nav>
-        </aside>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-plus"></i></div>
+        <span class="sidebar-logo-text">PharmForYou</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i><span>Dashboard</span></a>
+        <a href="inventory.html" class="sidebar-link"><i class="fas fa-boxes"></i><span>Inventory</span></a>
+        <a href="audit-logs.html" class="sidebar-link active"><i class="fas fa-history"></i><span>Audit Logs</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="sidebar-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+      </div>
+    </aside>
 
-        <main class="flex-1 overflow-y-auto">
-            <header class="bg-white border-b border-slate-200 p-4 flex justify-between items-center">
-                <h2 class="text-xl font-bold text-slate-900">Audit Trail</h2>
-                <div class="flex items-center space-x-3">
-                    <span class="text-gray-600 text-sm font-medium">Pharmacist</span>
-                    <div class="w-9 h-9 bg-sky-600 primary-bg rounded-full flex items-center justify-center text-white text-sm font-semibold">P</div>
-                </div>
-            </header>
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <h2 style="font-size:var(--text-xl)">Audit Trail</h2>
+        <div class="user-chip">
+          <span id="staff-name">Pharmacist</span>
+          <div class="avatar" id="staff-avatar">P</div>
+        </div>
+      </header>
 
-            <section class="p-6">
-                <div class="bg-white rounded-xl card-shadow p-6">
-                    <table class="w-full">
-                        <thead>
-                            <tr class="border-b">
-                                <th class="text-left py-3 px-2 font-medium text-gray-700">Timestamp</th>
-                                <th class="text-left py-3 px-2 font-medium text-gray-700">Pharmacist</th>
-                                <th class="text-left py-3 px-2 font-medium text-gray-700">Action</th>
-                                <th class="text-left py-3 px-2 font-medium text-gray-700">Table</th>
-                                <th class="text-left py-3 px-2 font-medium text-gray-700">Record ID</th>
-                                <th class="text-left py-3 px-2 font-medium text-gray-700">Changes</th>
-                            </tr>
-                        </thead>
-                        <tbody id="audit-body"></tbody>
-                    </table>
-                    <div id="loading" class="text-center py-10 text-gray-500">Loading...</div>
-                    <div id="auth-required" class="hidden text-center py-20 text-gray-500">
-                        <i class="fas fa-lock text-6xl mb-4"></i>
-                        <p class="text-xl mb-4">Please log in as a pharmacist or administrator</p>
-                        <a href="login.html" class="gradient-bg text-white px-6 py-3 rounded-full font-bold">Login / Register</a>
-                    </div>
-                </div>
-            </section>
-        </main>
-    </div>
+      <section class="dashboard-content">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Staff Member</th>
+                  <th>Action</th>
+                  <th>Table</th>
+                  <th>Record ID</th>
+                  <th>Changes</th>
+                </tr>
+              </thead>
+              <tbody id="audit-body"></tbody>
+            </table>
+          </div>
+          <div id="loading" class="empty-state"><p>Loading audit logs...</p></div>
+          <div id="auth-required" class="empty-state hidden">
+            <div class="empty-state-icon"><i class="fas fa-lock"></i></div>
+            <h3>Staff Access Required</h3>
+            <p>Please log in as a pharmacist or administrator.</p>
+            <a href="login.html" class="btn btn-primary">Login</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-    <div id="toast-container"></div>
+  <div id="toast-container"></div>
 
-    <script type="module">
-        const API_BASE = "/api/v1";
+  <script type="module">
+    import { getUser, clearAuth, isAuth, apiFetch, escapeHtml } from "/js/api.js";
 
-        function getToken() { return localStorage.getItem("pfy_token"); }
-        function getUser() { try { return JSON.parse(localStorage.getItem("pfy_user")); } catch { return null; } }
-        function logout() { localStorage.removeItem("pfy_token"); localStorage.removeItem("pfy_user"); }
-        function showToast(msg, type = "info") {
-            const c = document.getElementById("toast-container");
-            if (!c) return;
-            const colors = { success: "bg-emerald-600", error: "bg-rose-600", info: "bg-sky-600" };
-            const t = document.createElement("div");
-            t.className = `fixed bottom-4 right-4 z-50 ${colors[type] || colors.info} text-white px-5 py-3 rounded-xl shadow-lg`;
-            t.textContent = msg; c.appendChild(t); setTimeout(() => t.remove(), 3000);
-        }
+    const auditBody = document.getElementById("audit-body");
+    const loading = document.getElementById("loading");
+    const authRequired = document.getElementById("auth-required");
 
-        const auditBody = document.getElementById("audit-body");
-        const loading = document.getElementById("loading");
-        const authRequired = document.getElementById("auth-required");
+    function renderUser() {
+      const user = getUser();
+      const name = user?.full_name || "Pharmacist";
+      document.getElementById("staff-name").textContent = name;
+      document.getElementById("staff-avatar").textContent = name.slice(0, 1).toUpperCase();
+    }
 
-        async function apiFetch(path, options = {}) {
-            const headers = { ...(options.headers || {}), "Content-Type": "application/json" };
-            const token = getToken();
-            if (token) headers.Authorization = `Bearer ${token}`;
-            const res = await fetch(API_BASE + path, { ...options, headers });
-            if (res.status === 401) { logout(); location.href = "login.html"; }
-            return res;
-        }
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearAuth();
+      location.href = "index.html";
+    });
 
-        function escapeHtml(v) { return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;"); }
+    async function loadAuditLogs() {
+      if (!isAuth()) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
+      try {
+        const res = await apiFetch("/pharmacist/audit-logs");
+        if (!res.ok) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
+        const logs = await res.json();
+        loading.classList.add("hidden");
+        auditBody.innerHTML = logs.map(log => `
+          <tr>
+            <td style="color:var(--color-text-muted)">${new Date(log.timestamp).toLocaleString()}</td>
+            <td>${escapeHtml(log.user?.full_name || "System")}</td>
+            <td><span class="badge badge-info">${escapeHtml(log.action_taken)}</span></td>
+            <td style="color:var(--color-text-muted)">${escapeHtml(log.table_affected)}</td>
+            <td>${log.record_id ?? ""}</td>
+            <td style="color:var(--color-text-muted);font-size:var(--text-xs)">${escapeHtml(JSON.stringify(log.new_values || {}))}</td>
+          </tr>
+        `).join("");
+      } catch {
+        loading.classList.add("hidden");
+        auditBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--color-danger);padding:24px">Could not load audit logs.</td></tr>`;
+      }
+    }
 
-        function renderUser() {
-            const user = getUser();
-            const nameEl = document.querySelector("header span.text-gray-600");
-            const avatarEl = document.querySelector("header .bg-sky-600");
-            if (nameEl) nameEl.textContent = user?.full_name || "Pharmacist";
-            if (avatarEl) avatarEl.textContent = (user?.full_name || "P").slice(0, 1).toUpperCase();
-        }
-
-        async function loadAuditLogs() {
-            if (!getToken()) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
-            try {
-                const res = await apiFetch("/pharmacist/audit-logs");
-                if (!res.ok) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
-                const logs = await res.json();
-                loading.classList.add("hidden");
-                auditBody.innerHTML = logs.map(log => `
-                    <tr class="border-b hover:bg-gray-50 transition">
-                        <td class="py-3 px-2 text-sm text-gray-600">${new Date(log.timestamp).toLocaleString()}</td>
-                        <td class="py-3 px-2">${escapeHtml(log.user?.full_name || "System")}</td>
-                        <td class="py-3 px-2"><span class="bg-sky-100 text-sky-700 px-2 py-1 rounded-full text-xs font-medium">${escapeHtml(log.action_taken)}</span></td>
-                        <td class="py-3 px-2 text-gray-600">${escapeHtml(log.table_affected)}</td>
-                        <td class="py-3 px-2">${log.record_id}</td>
-                        <td class="py-3 px-2 text-sm text-gray-600">${escapeHtml(JSON.stringify(log.new_values || {}))}</td>
-                    </tr>
-                `).join("");
-            } catch {
-                loading.classList.add("hidden");
-                auditBody.innerHTML = `<tr><td class="py-20 text-center text-rose-600" colspan="6">Could not load audit logs.</td></tr>`;
-            }
-        }
-
-        renderUser();
-
-        document.addEventListener("DOMContentLoaded", loadAuditLogs);
-    </script>
+    renderUser();
+    loadAuditLogs();
+  </script>
 </body>
 </html>
