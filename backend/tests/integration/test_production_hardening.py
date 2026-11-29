@@ -261,3 +261,129 @@ def test_support_inquiry_submission_and_pharmacist_reply(client, auth_headers, p
     )
     assert reply_res.status_code == 200
     assert reply_res.json()["status"] == "RESPONDED"
+
+
+def test_order_idor_blocked(client, db, test_user, auth_headers, pharmacist_auth_headers):
+    order = _create_order(db, test_user, Decimal("400.00"))
+
+    # Create a second customer
+    other = User(
+        email="other@example.com",
+        hashed_password=get_password_hash("otherpass123"),
+        full_name="Other Customer",
+        is_active=True,
+    )
+    db.add(other)
+    db.flush()
+    role = db.query(Role).filter(Role.name == "customer").first()
+    other.roles.append(role)
+    db.commit()
+    login_res = client.post("/api/v1/auth/login", json={"email": "other@example.com", "password": "otherpass123"})
+    other_headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    # Owner and pharmacist allowed; other customer blocked (403)
+    assert client.get(f"/api/v1/orders/{order.id}", headers=auth_headers).status_code == 200
+    assert client.get(f"/api/v1/orders/{order.id}", headers=pharmacist_auth_headers).status_code == 200
+    assert client.get(f"/api/v1/orders/{order.id}", headers=other_headers).status_code == 403
+
+
+def test_mock_checkout_blocked_in_production(client, db, test_user, auth_headers, monkeypatch):
+    order = _create_order(db, test_user, Decimal("300.00"))
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "DEMO_MODE", False)
+
+    res = client.post(f"/api/v1/cart/orders/{order.id}/mock-checkout", headers=auth_headers)
+    assert res.status_code == 404
+
+
+def test_card_luhn_and_production_gateway_guard(client, db, test_user, auth_headers, monkeypatch):
+    from app.services.card_payment import CardDetector
+
+    assert CardDetector.validate_card_number("4111111111111111") is True
+    assert CardDetector.validate_card_number("4111111111111112") is False
+
+    order = _create_order(db, test_user, Decimal("600.00"))
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "PAYMENT_GATEWAY_URL", "")
+    res = client.post(
+        "/api/v1/payments/card/process",
+        json={
+            "order_id": order.id,
+            "card_number": "4111111111111111",
+            "cardholder_name": "Test User",
+            "expiry_month": 12,
+            "expiry_year": 2029,
+            "cvv": "123",
+            "amount": 600.00,
+        },
+        headers=auth_headers,
+    )
+    assert res.status_code == 503
+
+
+def test_bcrypt_hashing_and_jwt_logout_revocation(client, db):
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={"email": "bcryptuser@example.com", "password": "strongpassword123", "full_name": "Bcrypt User"},
+    )
+    assert reg.status_code == 201
+    user = db.query(User).filter(User.email == "bcryptuser@example.com").first()
+    assert user.hashed_password.startswith("$2b$")
+
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"email": "bcryptuser@example.com", "password": "strongpassword123"},
+    )
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
+
+    # Logout revokes the token immediately
+    assert client.post("/api/v1/auth/logout", headers=headers).status_code == 200
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
+
+
+def test_kenya_dpa_export_and_account_erasure(client, db):
+    client.post(
+        "/api/v1/auth/register",
+        json={"email": "dpauser@example.com", "password": "strongpassword123", "full_name": "DPA User"},
+    )
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"email": "dpauser@example.com", "password": "strongpassword123"},
+    )
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    export_res = client.get("/api/v1/auth/me/export", headers=headers)
+    assert export_res.status_code == 200
+    assert export_res.json()["profile"]["email"] == "dpauser@example.com"
+
+    erase_res = client.delete("/api/v1/auth/me", headers=headers)
+    assert erase_res.status_code == 200
+    # Token is revoked and account is deactivated
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
+
+
+def test_magic_byte_upload_rejects_spoofed_file(client, auth_headers):
+    res = client.post(
+        "/api/v1/hiv-tests/upload",
+        data={
+            "test_date": "2026-11-25",
+            "facility": "Nairobi Clinic",
+            "test_result": "negative",
+            "test_type": "rapid",
+        },
+        files={"file": ("spoofed.pdf", io.BytesIO(b"MZ_NOT_A_REAL_PDF"), "application/pdf")},
+        headers=auth_headers,
+    )
+    assert res.status_code == 400
+    assert "does not match" in res.json()["detail"]
+
+
+def test_products_pagination_cap_and_readiness_headers(client):
+    assert client.get("/api/v1/products/?limit=5000").status_code == 422
+
+    ready = client.get("/ready")
+    assert ready.status_code == 200
+    assert ready.json()["database"] == "connected"
+    assert "Content-Security-Policy" in ready.headers
+    assert "X-Request-ID" in ready.headers
