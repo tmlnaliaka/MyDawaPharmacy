@@ -1,13 +1,11 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.db.base import get_db
-from app.schemas.schemas import (
-    Category as CategorySchema,
-)
-from app.models.models import User, Product, Category, Inventory
-from app.api.v1.endpoints.auth import get_current_user
+from app.schemas.schemas import Category as CategorySchema
+from app.models.models import Product, Category, Inventory
 
 router = APIRouter()
 
@@ -47,8 +45,8 @@ def list_products(
     category: Optional[str] = None,
     search: Optional[str] = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
+    """Public product catalog listing with optional category and text search."""
     q = db.query(Product).outerjoin(Inventory).outerjoin(Category).options(
         joinedload(Product.inventory),
         joinedload(Product.category),
@@ -57,13 +55,18 @@ def list_products(
     if category:
         q = q.filter(Category.name.ilike(f"%{category}%"))
     if search:
-        q = q.filter(Product.name.ilike(f"%{search}%"))
+        q = q.filter(
+            or_(
+                Product.name.ilike(f"%{search}%"),
+                Product.description.ilike(f"%{search}%"),
+            )
+        )
     items = q.offset(skip).limit(limit).all()
     return [_product_payload(p) for p in items]
 
 
 @router.get("/prescription-required")
-def list_prescription_products(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def list_prescription_products(db: Session = Depends(get_db)):
     q = db.query(Product).outerjoin(Inventory).outerjoin(Category).options(
         joinedload(Product.inventory),
         joinedload(Product.category),
@@ -72,7 +75,7 @@ def list_prescription_products(db: Session = Depends(get_db), current_user: User
 
 
 @router.get("/otc")
-def list_otc_products(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def list_otc_products(db: Session = Depends(get_db)):
     q = db.query(Product).outerjoin(Inventory).outerjoin(Category).options(
         joinedload(Product.inventory),
         joinedload(Product.category),
@@ -80,8 +83,14 @@ def list_otc_products(db: Session = Depends(get_db), current_user: User = Depend
     return [_product_payload(p) for p in q.all()]
 
 
+@router.get("/categories/", response_model=List[CategorySchema])
+def list_categories(db: Session = Depends(get_db)):
+    """Public product categories listing."""
+    return db.query(Category).all()
+
+
 @router.get("/{product_id}")
-def get_product(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_product(product_id: int, db: Session = Depends(get_db)):
     product = db.query(Product).options(
         joinedload(Product.inventory),
         joinedload(Product.category),
@@ -89,8 +98,3 @@ def get_product(product_id: int, db: Session = Depends(get_db), current_user: Us
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
     return _product_payload(product)
-
-
-@router.get("/categories/", response_model=List[CategorySchema])
-def list_categories(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return db.query(Category).all()
