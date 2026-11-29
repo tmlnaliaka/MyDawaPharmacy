@@ -229,7 +229,7 @@
   <div id="toast-container"></div>
 
   <script type="module">
-    import { getToken, getUser, clearAuth, isAuth, apiFetch, updateCartBadge, showToast } from "/js/api.js";
+    import { getToken, getUser, clearAuth, isAuth, apiFetch, updateCartBadge, showToast, escapeHtml, fmt } from "/js/api.js";
 
     // Redirect if not logged in
     if (!isAuth()) {
@@ -277,43 +277,45 @@
       updateProgress();
     }
 
-    function getRecommendations() {
-      const goal = answers.q1;
-      const age = answers.q2;
-      const gender = answers.q3;
-      
-      const recommendations = {
-        energy: [
-          { name: "Vitamin B12", icon: "fa-capsules", desc: "Supports energy production and red blood cell formation" },
-          { name: "Iron", icon: "fa-tablets", desc: "Essential for oxygen transport and energy metabolism" },
-          { name: "CoQ10", icon: "fa-prescription-bottle", desc: "Supports cellular energy production" }
-        ],
-        immunity: [
-          { name: "Vitamin C", icon: "fa-lemon", desc: "Powerful antioxidant for immune support" },
-          { name: "Vitamin D3", icon: "fa-sun", desc: "Supports immune function and bone health" },
-          { name: "Zinc", icon: "fa-shield-alt", desc: "Essential for immune system function" }
-        ],
-        fitness: [
-          { name: "Whey Protein", icon: "fa-dumbbell", desc: "Supports muscle growth and recovery" },
-          { name: "Creatine", icon: "fa-bolt", desc: "Enhances strength and exercise performance" },
-          { name: "BCAAs", icon: "fa-running", desc: "Supports muscle recovery and reduces fatigue" }
-        ],
-        brain: [
-          { name: "Omega-3", icon: "fa-brain", desc: "Supports brain health and cognitive function" },
-          { name: "Ginkgo Biloba", icon: "fa-leaf", desc: "Supports memory and mental clarity" },
-          { name: "Vitamin B Complex", icon: "fa-capsules", desc: "Supports nervous system function" }
-        ],
-        general: [
-          { name: "Multivitamin", icon: "fa-pills", desc: "Comprehensive daily nutrition support" },
-          { name: "Probiotics", icon: "fa-bacteria", desc: "Supports digestive and immune health" },
-          { name: "Magnesium", icon: "fa-atom", desc: "Supports muscle and nerve function" }
-        ]
+    async function fetchRecommendations() {
+      const payload = {
+        goal: answers.q1 || "general",
+        age: answers.q2 || "26-40",
+        diet: answers.q3 || "balanced",
+        activity: answers.q4 || "moderate",
+        sleep: answers.q5 || "average",
       };
-
-      return recommendations[goal] || recommendations.general;
+      const res = await apiFetch("/products/recommendations", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        throw new Error("Could not load supplement recommendations");
+      }
+      return await res.json();
     }
 
-    nextBtn.addEventListener("click", () => {
+    async function addRecommendedToCart(productId, btn) {
+      btn.disabled = true;
+      const orig = btn.textContent;
+      btn.textContent = "Adding...";
+      try {
+        const res = await apiFetch("/cart/items", {
+          method: "POST",
+          body: JSON.stringify({ product_id: productId, quantity: 1 }),
+        });
+        if (!res.ok) throw new Error("Failed to add to cart");
+        await updateCartBadge();
+        showToast("Added to cart", "success");
+        btn.textContent = "Added";
+      } catch (err) {
+        showToast(err.message || "Could not add item to cart", "error");
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    nextBtn.addEventListener("click", async () => {
       const currentQuestionEl = document.querySelector(`.quiz-question[data-question="${currentQuestion}"]`);
       const selectedOption = currentQuestionEl.querySelector(`input[name="q${currentQuestion}"]:checked`);
       
@@ -328,28 +330,41 @@
         currentQuestion++;
         showQuestion(currentQuestion);
       } else {
-        // Show results
         document.querySelectorAll(".quiz-question").forEach(q => q.style.display = "none");
         document.querySelector(".quiz-navigation").style.display = "none";
         document.querySelector(".quiz-progress").style.display = "none";
-        
+
         const results = document.getElementById("quiz-results");
-        results.style.display = "block";
-        
-        const recommendations = getRecommendations();
         const recommendationsList = document.getElementById("recommendations-list");
-        
-        recommendationsList.innerHTML = recommendations.map(rec => `
-          <div class="recommendation-card">
-            <div class="rec-info">
-              <strong>${rec.name}</strong>
-              <p>${rec.desc}</p>
+        results.style.display = "block";
+        recommendationsList.innerHTML = `<div class="recommendation-card"><div class="rec-info"><strong>Matching in-stock products...</strong><p>Checking live pharmacy inventory for your profile.</p></div></div>`;
+
+        try {
+          const data = await fetchRecommendations();
+          const items = data.recommendations || [];
+          if (!items.length) {
+            recommendationsList.innerHTML = `<div class="recommendation-card"><div class="rec-info"><strong>No in-stock matches found</strong><p>Browse our full catalog or consult a pharmacist for guidance.</p></div></div>`;
+            return;
+          }
+          recommendationsList.innerHTML = items.map(rec => `
+            <div class="recommendation-card">
+              <div class="rec-info">
+                <strong>${escapeHtml(rec.name)} &mdash; ${fmt(rec.price)}</strong>
+                <p>${escapeHtml(rec.reason)}</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-shrink:0">
+                <button type="button" class="btn btn-sm btn-primary quiz-add-btn" data-pid="${rec.product_id}">Add to Cart</button>
+                <a href="catalog.html?search=${encodeURIComponent(rec.name)}" class="btn btn-sm btn-ghost">View</a>
+              </div>
             </div>
-            <a href="catalog.html?search=${encodeURIComponent(rec.name)}" class="btn btn-sm btn-primary">
-              View Products
-            </a>
-          </div>
-        `).join("");
+          `).join("");
+          recommendationsList.querySelectorAll(".quiz-add-btn").forEach(btn => {
+            btn.addEventListener("click", () => addRecommendedToCart(Number(btn.dataset.pid), btn));
+          });
+        } catch (err) {
+          showToast(err.message || "Failed to load recommendations", "error");
+          recommendationsList.innerHTML = `<div class="recommendation-card"><div class="rec-info"><strong>Could not load recommendations</strong><p>Please try again or browse our catalog directly.</p></div></div>`;
+        }
       }
     });
 
