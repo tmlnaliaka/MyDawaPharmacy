@@ -13,7 +13,10 @@ from .api.v1 import api_router
 from .api.v1.endpoints.auth import get_current_active_user
 from .core.config import settings
 from .core.middleware import InputSanitizationMiddleware, SecurityHeadersMiddleware
+from .db.base import get_db
 from .models.models import User
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -69,6 +72,15 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 @app.get("/health", response_model_exclude_none=True)
 def health_check():
     return {"status": "healthy", "version": settings.VERSION, "currency": settings.DEFAULT_CURRENCY}
+
+
+@app.get("/ready", response_model_exclude_none=True)
+def readiness_check(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    return {"status": "ready", "database": "connected"}
 
 
 @app.get("/metrics", include_in_schema=False)
