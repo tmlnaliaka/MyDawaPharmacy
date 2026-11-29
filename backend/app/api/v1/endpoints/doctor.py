@@ -66,7 +66,7 @@ async def create_consultation(
     content_type = request.headers.get("content-type", "")
     attachments: List[str] = []
 
-    if "multipart/form-data" in content_type:
+    if "multipart/form-data" in content_type or "application/x-www-form-urlencoded" in content_type:
         form = await request.form()
         message = sanitize_text(str(form.get("message", "")).strip())
         consultation_type = sanitize_text(str(form.get("type", "general")).strip() or "general")
