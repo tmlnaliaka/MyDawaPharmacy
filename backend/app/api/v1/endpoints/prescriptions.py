@@ -9,6 +9,7 @@ from app.schemas.schemas import OrderStatus, PrescriptionUpload, PrescriptionVer
 from app.models.models import User, Order, Prescription, Role, AuditLog
 from app.core.security import create_access_token
 from app.core.config import settings
+from app.core.upload_security import validate_upload_magic_bytes
 from app.api.v1.endpoints.auth import get_current_user
 
 router = APIRouter()
@@ -65,6 +66,7 @@ async def upload_prescription(
     content = await file.read()
     if len(content) > 10 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File too large. Max 10MB.")
+    validate_upload_magic_bytes(ext, content)
 
     key_bytes = settings.ENCRYPTION_KEY.encode()[:32].ljust(32, b"\x00")
     try:
