@@ -3,10 +3,11 @@
 **/.env
 .env.*
 
-# Databases
+# Databases & uploaded clinical files
 *.db
 *.sqlite
 *.sqlite3
+uploads/
 
 # Python
 venv/
