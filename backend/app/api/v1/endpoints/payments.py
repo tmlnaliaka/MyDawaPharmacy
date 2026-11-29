@@ -2,6 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Header, 
 from sqlalchemy.orm import Session
 from typing import Optional
 import hmac
+import logging
+
+logger = logging.getLogger("pharmforyou.payments")
 
 from app.core.config import settings
 from app.db.base import get_db, SessionLocal
@@ -110,8 +113,8 @@ async def mpesa_callback(
         bg_db = SessionLocal()
         try:
             mpesa_service.process_callback(payload, bg_db)
-        except Exception as e:
-            print(f"Callback processing failed: {str(e)}")
+        except Exception:
+            logger.exception("M-Pesa callback processing failed")
         finally:
             bg_db.close()
 
@@ -147,6 +150,11 @@ async def process_card_payment(
     current_user: User = Depends(get_current_active_user),
 ):
     """Process card payment using server-verified order total and fraud checks."""
+    if settings.ENVIRONMENT.lower() == "production" and not settings.PAYMENT_GATEWAY_URL:
+        raise HTTPException(
+            status_code=503,
+            detail="Card payment gateway is not configured for production. Use a hosted gateway token or M-Pesa.",
+        )
     order = db.query(Order).filter(
         Order.id == request.order_id,
         Order.user_id == current_user.id,
