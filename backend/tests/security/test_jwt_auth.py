@@ -13,14 +13,14 @@ EXPIRED_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn
 def test_invalid_token_rejected(client):
     for token in MALFORMED_TOKENS:
         response = client.get(
-            "/api/v1/products/",
+            "/api/v1/cart/",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_missing_token_rejected(client):
-    response = client.get("/api/v1/products/")
+    response = client.get("/api/v1/cart/")
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
