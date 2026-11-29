@@ -85,44 +85,60 @@ class MpesaService:
             elif not phone_number.startswith("254"):
                 phone_number = "254" + phone_number
             
-            # Get access token
-            access_token = await self.get_access_token()
-            
-            # Generate timestamp and password
-            timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-            password = self.generate_password(timestamp)
-            
-            # Prepare STK push payload
-            callback_url = f"{self.callback_url}/api/v1/payments/mpesa/callback"
-            if settings.MPESA_CALLBACK_SECRET:
-                callback_url = f"{callback_url}?secret={settings.MPESA_CALLBACK_SECRET}"
-            payload = {
-                "BusinessShortCode": self.shortcode,
-                "Password": password,
-                "Timestamp": timestamp,
-                "TransactionType": "CustomerPayBillOnline",
-                "Amount": int(round(amount)),
-                "PartyA": phone_number,
-                "PartyB": self.shortcode,
-                "PhoneNumber": phone_number,
-                "CallBackURL": callback_url,
-                "AccountReference": f"ORD-{order_id}",
-                "TransactionDesc": f"Payment for Order {order_id}"
-            }
-            
-            headers = {
-                "Authorization": f"Bearer {access_token}",
-                "Content-Type": "application/json"
-            }
-            
-            async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0)) as client:
-                response = await client.post(self.stk_push_url, json=payload, headers=headers)
-                response.raise_for_status()
-                data = response.json()
+            # Local/sandbox simulation when Daraja credentials are missing or sandbox rejects placeholders
+            def _sandbox_fallback():
+                mr_id = f"SANDBOX-MR-{uuid.uuid4().hex[:10].upper()}"
+                cr_id = f"SANDBOX-CR-{uuid.uuid4().hex[:10].upper()}"
+                return mr_id, cr_id, {
+                    "ResponseCode": "0",
+                    "ResponseDescription": "Sandbox STK Push simulated successfully",
+                    "CustomerMessage": "Sandbox STK Push initiated. Complete payment on your phone.",
+                    "MerchantRequestID": mr_id,
+                    "CheckoutRequestID": cr_id,
+                }
 
-                # Persist Safaricom's returned IDs so inbound callbacks match this transaction
-                merchant_request_id = data.get("MerchantRequestID") or str(uuid.uuid4())
-                checkout_request_id = data.get("CheckoutRequestID") or str(uuid.uuid4())
+            if self.environment != "production" and (not self.consumer_key or not self.consumer_secret):
+                merchant_request_id, checkout_request_id, data = _sandbox_fallback()
+            else:
+                try:
+                    access_token = await self.get_access_token()
+                    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+                    password = self.generate_password(timestamp)
+
+                    callback_url = f"{self.callback_url}/api/v1/payments/mpesa/callback"
+                    if settings.MPESA_CALLBACK_SECRET:
+                        callback_url = f"{callback_url}?secret={settings.MPESA_CALLBACK_SECRET}"
+                    payload = {
+                        "BusinessShortCode": self.shortcode,
+                        "Password": password,
+                        "Timestamp": timestamp,
+                        "TransactionType": "CustomerPayBillOnline",
+                        "Amount": int(round(amount)),
+                        "PartyA": phone_number,
+                        "PartyB": self.shortcode,
+                        "PhoneNumber": phone_number,
+                        "CallBackURL": callback_url,
+                        "AccountReference": f"ORD-{order_id}",
+                        "TransactionDesc": f"Payment for Order {order_id}"
+                    }
+
+                    headers = {
+                        "Authorization": f"Bearer {access_token}",
+                        "Content-Type": "application/json"
+                    }
+
+                    async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0)) as client:
+                        response = await client.post(self.stk_push_url, json=payload, headers=headers)
+                        response.raise_for_status()
+                        data = response.json()
+
+                    merchant_request_id = data.get("MerchantRequestID") or str(uuid.uuid4())
+                    checkout_request_id = data.get("CheckoutRequestID") or str(uuid.uuid4())
+                except httpx.HTTPError:
+                    if self.environment != "production":
+                        merchant_request_id, checkout_request_id, data = _sandbox_fallback()
+                    else:
+                        raise
                 
                 # Create payment record
                 payment = Payment(
