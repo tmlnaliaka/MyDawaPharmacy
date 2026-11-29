@@ -122,9 +122,20 @@ def test_checkout_reduces_inventory_and_clears_cart(client, auth_headers, sample
     )
     assert order_response.status_code == status.HTTP_201_CREATED
     order_id = order_response.json()["id"]
+    total_amount = float(order_response.json()["total_amount"])
 
     checkout_response = client.post(
-        f"/api/v1/cart/orders/{order_id}/mock-checkout",
+        "/api/v1/payments/card/process",
+        json={
+            "order_id": order_id,
+            "amount": total_amount,
+            "card_number": "4111111111111111",
+            "cardholder_name": "Test Customer",
+            "expiry_month": 12,
+            "expiry_year": 2029,
+            "cvv": "123",
+            "save_card": False,
+        },
         headers=auth_headers,
     )
     assert checkout_response.status_code == status.HTTP_200_OK

@@ -25,7 +25,6 @@ from app.services.cart import (
     get_cart_total,
     apply_cart_discount,
     create_order_from_cart,
-    mock_checkout,
     _to_decimal,
     TWOPLACES,
 )
@@ -152,37 +151,4 @@ def checkout(order_in: OrderCreate, db: Session = Depends(get_db), current_user:
             "unit_price": float(item.unit_price),
             "product_name": item.product.name if item.product else "Unknown",
         } for item in order.items],
-    }
-
-
-def _status_value(status):
-    return status.value if hasattr(status, "value") else str(status)
-
-
-@router.post("/orders/{order_id}/mock-checkout")
-def mock_checkout_order(order_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if settings.ENVIRONMENT.lower() == "production" and not settings.DEMO_MODE:
-        raise HTTPException(status_code=404, detail="Not found")
-    order = db.query(OrderModel).filter(OrderModel.id == order_id, OrderModel.user_id == current_user.id).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-    if _status_value(order.status) not in (
-        OrderStatus.AWAITING_PAYMENT.value,
-        OrderStatus.PENDING_VERIFICATION.value,
-    ):
-        raise HTTPException(status_code=400, detail=f"Cannot checkout in status {_status_value(order.status)}")
-    try:
-        payment = mock_checkout(db, order)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    db.commit()
-    db.refresh(order)
-    return {
-        "order_number": order.order_number,
-        "order_id": order.id,
-        "status": order.status,
-        "payment_status": payment.status,
-        "transaction_id": payment.transaction_id,
-        "total": float(order.total_amount),
-        "message": "Mock checkout successful",
     }

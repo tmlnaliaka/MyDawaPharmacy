@@ -142,11 +142,14 @@ async def serve_root():
     return {"detail": "Not found"}
 
 
+@app.api_route("/api/{full_path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+async def api_not_found(full_path: str):
+    raise HTTPException(status_code=404, detail="Not found")
+
+
 @app.get("/{full_path:path}", include_in_schema=False)
 async def serve_frontend(full_path: str):
-    if full_path.startswith("api/"):
-        return {"detail": "Not found"}
     static = _serve_static(full_path)
     if static:
         return static
-    return {"detail": "Not found"}
+    raise HTTPException(status_code=404, detail="Not found")
