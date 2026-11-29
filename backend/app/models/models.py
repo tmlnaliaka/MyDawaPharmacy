@@ -140,7 +140,7 @@ class Order(Base):
     order_number = Column(String(50), unique=True, nullable=False, index=True)
     status = Column(SAEnum(OrderStatus), nullable=False, index=True)
     total_amount = Column(Numeric(10, 2), nullable=False)
-    currency = Column(String(10), default="USD")
+    currency = Column(String(10), default="KES")
     notes = Column(Text)
     discount_code = Column(String(50), nullable=True)
     discount_amount = Column(Numeric(10, 2), nullable=False, default=0)
@@ -275,7 +275,12 @@ class Consultation(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))
     doctor_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    consultation_type = Column(String(50), default="general")
+    preferred_date = Column(String(20), nullable=True)
+    preferred_time = Column(String(20), nullable=True)
+    mode = Column(String(20), default="video")  # video, phone, chat
     request_message = Column(Text, nullable=False)
+    attachment_paths = Column(JSON, default=list)
     doctor_response = Column(Text, nullable=True)
     status = Column(String(20), default="pending")  # pending, accepted, rejected, completed
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -283,6 +288,46 @@ class Consultation(Base):
 
     user = relationship("User", foreign_keys=[user_id])
     doctor = relationship("User", foreign_keys=[doctor_id])
+
+
+class HIVTestSubmission(Base):
+    __tablename__ = "hiv_test_submissions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    test_date = Column(String(20), nullable=False)
+    facility = Column(String(255), nullable=False)
+    test_result = Column(String(30), nullable=False)  # negative, positive
+    test_type = Column(String(50), nullable=False)    # rapid, elisa, pcr, western-blot, other
+    notes = Column(Text, nullable=True)
+    encrypted_file_path = Column(String(500), nullable=False)
+    original_filename = Column(String(255), nullable=False)
+    file_size_bytes = Column(Integer, nullable=False)
+    mime_type = Column(String(100), nullable=False)
+    status = Column(String(20), default="PENDING", index=True)  # PENDING, REVIEWED, FOLLOW_UP
+    reviewer_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    review_notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("User", foreign_keys=[user_id])
+    reviewer = relationship("User", foreign_keys=[reviewer_id])
+
+
+class SupportInquiry(Base):
+    __tablename__ = "support_inquiries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    name = Column(String(255), nullable=True)
+    email = Column(String(255), nullable=True)
+    message = Column(Text, nullable=False)
+    status = Column(String(20), default="OPEN", index=True)  # OPEN, RESPONDED, CLOSED
+    response = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    user = relationship("User", foreign_keys=[user_id])
 
 
 class MpesaTransaction(Base):
