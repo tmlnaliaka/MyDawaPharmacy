@@ -56,7 +56,7 @@ class CardDetector:
             if i % 2 == 1:
                 digit *= 2
                 if digit > 9:
-                    digit -= 10
+                    digit -= 9
             total += digit
         
         return total % 10 == 0
