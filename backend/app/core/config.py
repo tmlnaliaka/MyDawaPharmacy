@@ -1,7 +1,4 @@
-try:
-    from pydantic_settings import BaseSettings
-except ImportError:
-    from pydantic import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_SECRET_KEY = "pharmforyou-secret-key-change-in-production"
 DEFAULT_ENCRYPTION_KEY = "default-encryption-key-32-bytes"
@@ -59,8 +56,7 @@ class Settings(BaseSettings):
         if self.ENCRYPTION_KEY == DEFAULT_ENCRYPTION_KEY or len(self.ENCRYPTION_KEY) < 32:
             raise RuntimeError("ENCRYPTION_KEY must be set to a strong (>=32 char) key in production.")
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
 settings = Settings()
