@@ -49,8 +49,11 @@ def test_login_wrong_password(client, test_user):
 
 
 def test_get_products_unauthorized(client):
+    # Catalog browsing is intentionally public; cart remains protected
     response = client.get("/api/v1/products/")
-    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.status_code == status.HTTP_200_OK
+    cart_response = client.get("/api/v1/cart/")
+    assert cart_response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 @pytest.mark.usefixtures("sample_product")
