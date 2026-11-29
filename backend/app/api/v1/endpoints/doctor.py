@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.v1.endpoints.auth import get_current_active_user
 from app.core.config import settings
 from app.core.middleware import sanitize_text
+from app.core.upload_security import validate_upload_magic_bytes
 from app.db.base import get_db
 from app.models.models import Consultation, User
 from app.services.audit import create_audit_log
@@ -82,6 +83,7 @@ async def create_consultation(
                 data = await value.read()
                 if len(data) > 10 * 1024 * 1024:
                     raise HTTPException(status_code=413, detail="Attachment exceeds 10MB limit.")
+                validate_upload_magic_bytes(ext, data)
                 os.makedirs(upload_dir, exist_ok=True)
                 safe_name = f"{uuid.uuid4().hex}.{ext}"
                 save_path = os.path.join(upload_dir, safe_name)
