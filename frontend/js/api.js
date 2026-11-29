@@ -106,3 +106,57 @@ export async function fetchAndCacheUser(token) {
   if (res.ok) { const u = await res.json(); setUser(u); return u; }
   return null;
 }
+
+// ── Accessible Input Modal (replaces native window.prompt) ─
+export function openInputModal({ title, label, placeholder = "", required = false, submitText = "Save" }) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.style.cssText =
+      "position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;";
+
+    overlay.innerHTML = `
+      <div style="background:var(--color-surface,#ffffff);border:1px solid var(--color-border,#e2e8f0);border-radius:var(--radius-lg,12px);max-width:460px;width:100%;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,0.12);">
+        <h3 style="margin:0 0 12px;font-size:18px;font-weight:700;color:var(--color-text,#0f172a);">${escapeHtml(title)}</h3>
+        <form id="_pfy_modal_form">
+          <label for="_pfy_modal_input" style="display:block;font-size:14px;font-weight:500;color:var(--color-text,#0f172a);margin-bottom:8px;">${escapeHtml(label)}</label>
+          <textarea id="_pfy_modal_input" rows="3" placeholder="${escapeHtml(placeholder)}" ${required ? "required" : ""} style="width:100%;padding:10px 12px;border:1px solid var(--color-border-strong,#cbd5e1);border-radius:var(--radius,8px);font-family:inherit;font-size:14px;color:var(--color-text,#0f172a);background:var(--color-surface,#ffffff);box-sizing:border-box;"></textarea>
+          <p id="_pfy_modal_err" style="display:none;margin:6px 0 0;font-size:12px;color:#b91c1c;"></p>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+            <button type="button" id="_pfy_modal_cancel" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">${escapeHtml(submitText)}</button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    const close = (val) => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve(val);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") close(null);
+    };
+    document.addEventListener("keydown", onKey);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(null); });
+    document.body.appendChild(overlay);
+
+    const input = overlay.querySelector("#_pfy_modal_input");
+    const errEl = overlay.querySelector("#_pfy_modal_err");
+    overlay.querySelector("#_pfy_modal_cancel").addEventListener("click", () => close(null));
+    overlay.querySelector("#_pfy_modal_form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = input.value.trim();
+      if (required && !val) {
+        errEl.textContent = "This field is required.";
+        errEl.style.display = "block";
+        input.focus();
+        return;
+      }
+      close(val);
+    });
+    input.focus();
+  });
+}

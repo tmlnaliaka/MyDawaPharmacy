@@ -73,7 +73,7 @@
   <div id="toast-container"></div>
 
   <script type="module">
-    import { getUser, clearAuth, isAuth, apiFetch, showToast, escapeHtml, fmt } from "/js/api.js";
+    import { getUser, clearAuth, isAuth, apiFetch, showToast, escapeHtml, fmt, openInputModal } from "/js/api.js";
 
     const authRequired = document.getElementById("auth-required");
     const portalBody = document.getElementById("portal-body");
@@ -252,8 +252,15 @@
         const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "APPROVE" }) });
         if (res.ok) { showToast("Order approved", "success"); loadOrders(); }
       } else if (btn.classList.contains("reject-btn")) {
-        const notes = prompt("Reason for rejection (optional):") || "Rejected";
-        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "REJECT", notes }) });
+        const notes = await openInputModal({
+          title: "Reject Order",
+          label: "Reason for rejection (optional)",
+          placeholder: "Enter clinical or verification reason...",
+          required: false,
+          submitText: "Reject Order",
+        });
+        if (notes === null) return;
+        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "REJECT", notes: notes || "Rejected" }) });
         if (res.ok) { showToast("Order rejected", "success"); loadOrders(); }
       }
     });
@@ -263,7 +270,14 @@
       const btn = e.target.closest(".hiv-review-btn");
       if (!btn) return;
       const id = btn.closest("[data-hiv-id]")?.dataset.hivId;
-      const notes = prompt("Clinical review notes (optional):") || "";
+      const notes = await openInputModal({
+        title: "Clinical Review Notes",
+        label: "Review notes (optional)",
+        placeholder: "Document clinical guidance or follow-up steps...",
+        required: false,
+        submitText: "Save Review",
+      });
+      if (notes === null) return;
       const res = await apiFetch(`/hiv-tests/${id}/review`, { method: "POST", body: JSON.stringify({ status: btn.dataset.status, review_notes: notes }) });
       if (res.ok) { showToast("HIV submission updated", "success"); loadHivTests(); }
     });
@@ -273,7 +287,13 @@
       const btn = e.target.closest(".consult-btn");
       if (!btn) return;
       const id = btn.closest("[data-consult-id]")?.dataset.consultId;
-      const response = prompt("Enter clinician response / notes:");
+      const response = await openInputModal({
+        title: "Clinician Response",
+        label: "Enter clinician response / notes",
+        placeholder: "Provide medical advice or scheduling details...",
+        required: true,
+        submitText: "Send Response",
+      });
       if (!response) return;
       const res = await apiFetch(`/doctor/consultations/${id}/respond`, { method: "POST", body: JSON.stringify({ status: btn.dataset.status, response }) });
       if (res.ok) { showToast("Consultation updated", "success"); loadConsultations(); }
@@ -284,7 +304,13 @@
       const btn = e.target.closest(".inquiry-reply-btn");
       if (!btn) return;
       const id = btn.closest("[data-inquiry-id]")?.dataset.inquiryId;
-      const response = prompt("Enter reply to customer:");
+      const response = await openInputModal({
+        title: "Reply to Customer Inquiry",
+        label: "Enter reply to customer",
+        placeholder: "Write a clear, helpful reply...",
+        required: true,
+        submitText: "Save Reply",
+      });
       if (!response) return;
       const res = await apiFetch(`/content/inquiries/${id}/respond`, { method: "POST", body: JSON.stringify({ response }) });
       if (res.ok) { showToast("Inquiry reply saved", "success"); loadInquiries(); }

@@ -180,7 +180,10 @@
             renderFiltered();
           });
         });
-      } catch {}
+      } catch (err) {
+        console.error("Failed to load product categories:", err);
+        showToast("Could not load category filters", "error");
+      }
     }
 
     // Fetch all products (public)
