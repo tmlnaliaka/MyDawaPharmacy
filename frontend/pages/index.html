@@ -133,16 +133,6 @@
     </div>
   </section>
 
-  <!-- TRUST STRIP -->
-  <div class="trust-strip">
-    <div class="container trust-grid">
-      <div><i class="fas fa-shield-alt"></i><span>Genuine Products</span></div>
-      <div><i class="fas fa-user-md"></i><span>Pharmacist Review</span></div>
-      <div><i class="fas fa-credit-card"></i><span>Secure Payments</span></div>
-      <div><i class="fas fa-headset"></i><span>Health Support</span></div>
-    </div>
-  </div>
-
   <!-- PRESCRIPTION SECTION -->
   <section class="section section-alt" id="prescription">
     <div class="container">
@@ -243,30 +233,8 @@
     </div>
   </section>
 
-  <!-- FEATURED BRANDS -->
-  <section class="section" id="featured-brands">
-    <div class="container">
-      <div class="brand-header">
-        <h2 class="section-title">Featured Brands</h2>
-        <a href="catalog.html" class="bmp-view-all">
-          View all brands
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </a>
-      </div>
-      <p class="section-subtitle">Available pharmaceutical manufacturers.</p>
-      <div class="brand-grid">
-        <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>GSK</span></div><span class="brand-name-label">GlaxoSmithKline</span></a>
-        <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>Bayer</span></div><span class="brand-name-label">Bayer</span></a>
-        <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>Pfizer</span></div><span class="brand-name-label">Pfizer</span></a>
-        <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>Sanofi</span></div><span class="brand-name-label">Sanofi</span></a>
-        <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>Novartis</span></div><span class="brand-name-label">Novartis</span></a>
-        <a href="catalog.html" class="brand-card"><div class="brand-logo"><span>J&amp;J</span></div><span class="brand-name-label">Johnson &amp; Johnson</span></a>
-      </div>
-    </div>
-  </section>
-
   <!-- SERVICES SECTION -->
-  <section class="section section-alt" id="services">
+  <section class="section" id="services">
     <div class="container">
       <h2 class="section-title">Pharmacy Services</h2>
       <p class="section-subtitle">Clinical and prescription services available online.</p>
@@ -321,15 +289,6 @@
           <svg class="service-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
       </div>
-    </div>
-  </section>
-
-  <!-- FEATURES SECTION -->
-  <section class="section">
-    <div class="container">
-      <h2 class="section-title">Why PharmForYou</h2>
-      <p class="section-subtitle" id="features-subtitle">Licensed dispensing and verified supply for every order.</p>
-      <div class="feature-grid" id="features"></div>
     </div>
   </section>
 
@@ -578,13 +537,21 @@
         const cards = content.hero_cards?.cards || fallback.hero_cards.cards;
         document.getElementById("hero-cards").innerHTML = cards.map((c, idx) => `<div class="floating-pill pill-${(idx % 3) + 1}"><div><i class="fas ${escapeHtml(c.icon)}"></i></div><span>${escapeHtml(c.title)}</span><small>${escapeHtml(c.subtitle)}</small></div>`).join("");
 
-        const features = content.features?.features || fallback.features.features;
-        document.getElementById("features-subtitle").textContent = content.features?.subtitle || fallback.features.subtitle;
-        document.getElementById("features").innerHTML = features.map(f => `<div class="feature-card"><div class="feature-icon ${escapeHtml(f.style)}"><i class="fas ${escapeHtml(f.icon)}"></i></div><h3>${escapeHtml(f.title)}</h3><p>${escapeHtml(f.description)}</p></div>`).join("");
+        const featuresEl = document.getElementById("features");
+        const featuresSub = document.getElementById("features-subtitle");
+        if (featuresSub) featuresSub.textContent = content.features?.subtitle || fallback.features.subtitle;
+        if (featuresEl) {
+          const features = content.features?.features || fallback.features.features;
+          featuresEl.innerHTML = features.map(f => `<div class="feature-card"><h3>${escapeHtml(f.title)}</h3><p>${escapeHtml(f.description)}</p></div>`).join("");
+        }
 
-        const steps = content.steps?.steps || fallback.steps.steps;
-        document.getElementById("steps-subtitle").textContent = content.steps?.subtitle || fallback.steps.subtitle;
-        document.getElementById("steps").innerHTML = steps.map(s => `<div class="step-card"><div class="step-num">${escapeHtml(s.number)}</div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.description)}</p></div>`).join("");
+        const stepsEl = document.getElementById("steps");
+        const stepsSub = document.getElementById("steps-subtitle");
+        if (stepsSub) stepsSub.textContent = content.steps?.subtitle || fallback.steps.subtitle;
+        if (stepsEl) {
+          const steps = content.steps?.steps || fallback.steps.steps;
+          stepsEl.innerHTML = steps.map(s => `<div class="step-card"><div class="step-num">${escapeHtml(s.number)}</div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.description)}</p></div>`).join("");
+        }
 
         const footer = content.footer || fallback.footer;
         document.getElementById("footer-legal").innerHTML = (footer.legal || []).map(l => `<li><a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a></li>`).join("");

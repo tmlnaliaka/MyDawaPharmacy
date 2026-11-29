@@ -157,18 +157,17 @@
   <!-- PAGE HEADER -->
   <div class="page-header">
     <div class="container">
-      <h1><i class="fas fa-lock" style="opacity:.85"></i> Secure Checkout</h1>
-      <p>Complete your order securely. Your information is encrypted.</p>
+      <h1>Checkout</h1>
+      <p>Enter your delivery details and choose a payment method.</p>
     </div>
   </div>
 
   <main class="container">
     <!-- Auth required -->
-    <div id="auth-required" class="empty-state" style="display:none;padding:4rem 0">
-      <div class="empty-state-icon"><i class="fas fa-lock"></i></div>
-      <h3>Please Log In</h3>
-      <p>Sign in to complete your purchase.</p>
-      <a href="login.html" class="btn btn-primary btn-lg">Login / Register</a>
+    <div id="auth-required" class="empty-state" style="display:none">
+      <h3>Sign in required</h3>
+      <p>Sign in to complete your order.</p>
+      <a href="login.html" class="btn btn-primary">Login / Register</a>
     </div>
 
     <!-- Checkout content -->
@@ -177,102 +176,91 @@
         <!-- Left: Form -->
         <div>
           <!-- Shipping -->
-          <div class="card card-body" style="margin-bottom:1.5rem">
+          <div class="card card-body" style="margin-bottom:var(--space-6)">
             <div class="step-header">
               <div class="step-circle">1</div>
               <div>
-                <h3 style="font-weight:800">Shipping Information</h3>
-                <p style="font-size:.8rem;color:var(--text-muted);margin-top:.1rem">Where should we deliver your order?
-                </p>
+                <h3 style="font-size:var(--text-base)">Delivery Information</h3>
+                <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:2px">Where should we deliver your order?</p>
               </div>
             </div>
             <form id="checkout-form">
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)">
                 <div class="form-group">
                   <label class="form-label">Full Name</label>
-                  <input class="form-control" id="full_name" name="full_name" type="text" placeholder="John Doe"
-                    required>
+                  <input class="form-control" id="full_name" name="full_name" type="text" placeholder="Full name" required>
                 </div>
                 <div class="form-group">
                   <label class="form-label">Phone Number</label>
-                  <input class="form-control" id="phone" name="phone" type="tel" placeholder="+254 700 000 000"
-                    required>
+                  <input class="form-control" id="phone" name="phone" type="tel" placeholder="+254 700 000 000" required>
                 </div>
               </div>
-              <div class="form-group" style="margin-bottom:1rem">
-                <label class="form-label">Delivery Address</label>
-                <textarea class="form-control" id="address" name="address" rows="3"
-                  placeholder="Street address, city, county…" required></textarea>
-              </div>
               <div class="form-group">
+                <label class="form-label">Delivery Address</label>
+                <textarea class="form-control" id="address" name="address" rows="3" placeholder="Street address, area, Nairobi" required></textarea>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
                 <label class="form-label">Order Notes (optional)</label>
-                <textarea class="form-control" id="notes" name="notes" rows="2"
-                  placeholder="Any special instructions for your order…"></textarea>
+                <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Delivery instructions or gate code"></textarea>
               </div>
             </form>
           </div>
 
           <!-- Payment -->
-          <div class="card card-body" style="margin-bottom:1.5rem">
+          <div class="card card-body" style="margin-bottom:var(--space-6)">
             <div class="step-header">
               <div class="step-circle">2</div>
               <div>
-                <h3 style="font-weight:800">Payment Method</h3>
-                <p style="font-size:.8rem;color:var(--text-muted);margin-top:.1rem">Choose how you'd like to pay.</p>
+                <h3 style="font-size:var(--text-base)">Payment Method</h3>
+                <p style="font-size:var(--text-xs);color:var(--color-text-muted);margin-top:2px">Select how you would like to pay.</p>
               </div>
             </div>
-            <div id="payment-options" style="display:flex;flex-direction:column;gap:.75rem">
+            <div id="payment-options" style="display:flex;flex-direction:column;gap:var(--space-3)">
               <label class="payment-option selected">
                 <input type="radio" name="payment" value="mpesa" checked>
-                <div class="payment-icon" style="background:#d1fae5;color:#059669"><i class="fas fa-mobile-alt"></i>
-                </div>
                 <div>
-                  <div style="font-weight:700">M-Pesa</div>
-                  <div style="font-size:.8rem;color:var(--text-muted)">Pay with mobile money</div>
+                  <div style="font-weight:600;font-size:var(--text-sm)">M-Pesa</div>
+                  <div style="font-size:var(--text-xs);color:var(--color-text-muted)">Pay via M-Pesa STK Push</div>
                 </div>
               </label>
               <label class="payment-option">
                 <input type="radio" name="payment" value="credit_card">
-                <div class="payment-icon" style="background:#e0f2fe;color:#0284c7"><i class="fas fa-credit-card"></i>
-                </div>
                 <div>
-                  <div style="font-weight:700">Credit / Debit Card</div>
-                  <div style="font-size:.8rem;color:var(--text-muted)">Visa, Mastercard, Amex</div>
+                  <div style="font-weight:600;font-size:var(--text-sm)">Credit / Debit Card</div>
+                  <div style="font-size:var(--text-xs);color:var(--color-text-muted)">Visa, Mastercard, or American Express</div>
                 </div>
               </label>
               <label class="payment-option">
                 <input type="radio" name="payment" value="cod">
-                <div class="payment-icon" style="background:#fef3c7;color:#d97706"><i
-                    class="fas fa-money-bill-wave"></i></div>
                 <div>
-                  <div style="font-weight:700">Cash on Delivery</div>
-                  <div style="font-size:.8rem;color:var(--text-muted)">Pay when your order arrives</div>
+                  <div style="font-weight:600;font-size:var(--text-sm)">Cash on Delivery</div>
+                  <div style="font-size:var(--text-xs);color:var(--color-text-muted)">Pay when your order arrives</div>
                 </div>
               </label>
             </div>
           </div>
 
           <!-- Place order -->
-          <button id="place-order-btn" class="btn btn-primary btn-block btn-lg" style="font-size:1.1rem">
-            <i class="fas fa-lock"></i> Place Order & Pay
+          <button id="place-order-btn" class="btn btn-primary btn-block btn-lg">
+            Place Order &amp; Pay
           </button>
-          <p style="text-align:center;font-size:.8rem;color:var(--text-muted);margin-top:.75rem">
-            <i class="fas fa-shield-alt"></i> Your payment is secured with 256-bit SSL encryption.
+          <p style="text-align:center;font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-3)">
+            Encrypted checkout. Prescription items are reviewed by a pharmacist before dispatch.
           </p>
         </div>
 
         <!-- Right: Summary -->
         <aside class="summary-col">
           <div class="order-summary card card-body">
-            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:1.25rem">Order Summary</h3>
-            <div id="checkout-items" style="margin-bottom:1rem"></div>
+            <h3 style="font-size:var(--text-base);margin-bottom:var(--space-4)">Order Summary</h3>
+            <div id="checkout-items" style="margin-bottom:var(--space-4)"></div>
             <div class="summary-line">
-              <span style="color:var(--text-muted)">Subtotal</span><span id="co-subtotal">KES 0.00</span>
+              <span>Subtotal</span><span id="co-subtotal">KES 0.00</span>
             </div>
             <div class="summary-line">
-              <span style="color:var(--text-muted)">Tax (8%)</span><span id="co-tax">KES 0.00</span>
+              <span>Tax (8%)</span><span id="co-tax">KES 0.00</span>
             </div>
-            <div class="summary-line" style="color:var(--success)">
+            <div class="summary-line" style="color:var(--color-success)">
               <span>Discount</span><span id="co-discount">-KES 0.00</span>
             </div>
             <div class="summary-total">
@@ -281,9 +269,8 @@
             </div>
           </div>
 
-          <div class="alert alert-info" style="margin-top:1rem">
-            <i class="fas fa-info-circle"></i>
-            <span>Your order will be reviewed by a licensed pharmacist before dispatch.</span>
+          <div class="alert alert-info" style="margin-top:var(--space-4)">
+            <span>Orders containing prescription items are reviewed by a licensed pharmacist before dispatch.</span>
           </div>
         </aside>
       </div>
@@ -450,7 +437,7 @@
       modal.style.display = "flex";
       modal.innerHTML = `
         <div class="success-card" style="max-width:500px;text-align:left">
-          <h3 style="font-weight:800;margin-bottom:1rem">Card Payment</h3>
+          <h3 style="font-size:var(--text-lg);font-weight:700;margin-bottom:var(--space-4)">Card Payment</h3>
           <form id="card-form">
             <div class="form-group" style="margin-bottom:1rem">
               <label class="form-label">Card Number</label>
