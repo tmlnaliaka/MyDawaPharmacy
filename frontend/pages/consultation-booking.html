@@ -305,9 +305,7 @@
           headers: {
             "Authorization": `Bearer ${getToken()}`
           },
-          body: JSON.stringify({
-            message: document.getElementById("message").value
-          })
+          body: formData
         });
 
         if (res.ok) {
