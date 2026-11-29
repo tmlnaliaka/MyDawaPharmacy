@@ -596,16 +596,16 @@
 
     async function loadCategories() {
       const grid = document.getElementById("category-grid");
-      if (!isAuth()) {
-        grid.innerHTML = ["Pain Relief","Antibiotics","Vitamins","Wellness"].map((name, idx) => `<a class="category-card cat-${(idx % 4) + 1}" href="login.html"><i class="${["fas fa-pills","fas fa-capsules","fas fa-heartbeat","fas fa-apple-alt"][idx % 4]}"></i><strong>${name}</strong><span>Login to browse products</span></a>`).join("");
-        return;
-      }
       try {
-        const res = await apiFetch("/products/categories/");
-        if (!res.ok) return;
+        const res = await fetch("/api/v1/products/categories/");
+        if (!res.ok) throw new Error();
         const categories = await res.json();
+        if (!categories.length) {
+          grid.innerHTML = ["Pain Relief","Antibiotics","Vitamins","Wellness"].map((name, idx) => `<a class="category-card" href="catalog.html?search=${encodeURIComponent(name)}"><i class="${["fas fa-pills","fas fa-capsules","fas fa-heartbeat","fas fa-apple-alt"][idx % 4]}"></i><strong>${name}</strong><span>Browse products</span></a>`).join("");
+          return;
+        }
         grid.innerHTML = categories.map((c, idx) => `
-          <a class="category-card cat-${(idx % 4) + 1}" href="catalog.html">
+          <a class="category-card" href="catalog.html?category=${encodeURIComponent(c.name)}">
             <i class="${["fas fa-pills","fas fa-capsules","fas fa-heartbeat","fas fa-apple-alt"][idx % 4]}"></i>
             <strong>${escapeHtml(c.name)}</strong>
             <span>${escapeHtml(c.description || "Browse products")}</span>
@@ -618,12 +618,8 @@
 
     async function loadFeatured() {
       const container = document.getElementById("featured-products");
-      if (!isAuth()) {
-        container.innerHTML = `<div class="empty-state wide-card"><div class="empty-state-icon"><i class="fas fa-lock"></i></div><h3>Login to shop medicines</h3><p>Create an account to view genuine products and add them to your cart.</p><a href="login.html" class="btn btn-primary btn-lg">Login / Register</a></div>`;
-        return;
-      }
       try {
-        const res = await apiFetch("/products/?limit=6");
+        const res = await fetch("/api/v1/products/?limit=6");
         if (!res.ok) throw new Error("Failed to load products");
         const products = await res.json();
         if (!products.length) {
@@ -657,6 +653,7 @@
         container.addEventListener("click", async e => {
           const btn = e.target.closest(".add-to-cart");
           if (!btn || btn.disabled) return;
+          if (!isAuth()) { location.href = "login.html"; return; }
           btn.disabled = true;
           try {
             const res = await apiFetch("/cart/items", { method: "POST", body: JSON.stringify({ product_id: Number(btn.dataset.id), quantity: 1 }) });
@@ -669,7 +666,7 @@
           finally { btn.disabled = false; }
         });
       } catch {
-        container.innerHTML = `<div class="empty-state wide-card"><div class="empty-state-icon"><i class="fas fa-exclamation-circle"></i></div><h3>Products unavailable</h3><p>Please log in and try again.</p></div>`;
+        container.innerHTML = `<div class="empty-state wide-card"><div class="empty-state-icon"><i class="fas fa-exclamation-circle"></i></div><h3>Products unavailable</h3><p>Please try again shortly.</p></div>`;
       }
     }
 
@@ -777,12 +774,12 @@
       if (fcdTimer) { clearTimeout(fcdTimer); fcdTimer = null; }
     };
 
-    // ── Live Chat ──
+    // ── Pharmacist Support Inquiry ──
     window.toggleChat = function() {
       const panel = document.getElementById("chatPanel");
       panel.classList.toggle("open");
     };
-    window.sendChatMsg = function() {
+    window.sendChatMsg = async function() {
       const input = document.getElementById("chatInput");
       const msg = input.value.trim();
       if (!msg) return;
@@ -792,15 +789,26 @@
       userMsg.innerHTML = `<div class="chat-msg-content">${escapeHtml(msg)}</div><div class="chat-msg-time">Just now</div>`;
       container.appendChild(userMsg);
       input.value = "";
-      setTimeout(() => {
+      container.scrollTop = container.scrollHeight;
+
+      try {
+        const headers = { "Content-Type": "application/json" };
+        const token = getToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
+        const res = await fetch("/api/v1/content/inquiries", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ message: msg }),
+        });
+        const data = res.ok ? await res.json() : null;
         const agentMsg = document.createElement("div");
         agentMsg.className = "chat-msg chat-msg--agent";
-        const responses = ["Thank you for reaching out! A pharmacist will get back to you shortly.","Thanks for your message! In the meantime, you can browse our catalog or upload a prescription.","We've received your inquiry. For immediate help, check out our FAQ or browse products."];
-        agentMsg.innerHTML = `<div class="chat-msg-content"><strong>Support</strong><br>${responses[Math.floor(Math.random() * responses.length)]}</div><div class="chat-msg-time">Just now</div>`;
+        agentMsg.innerHTML = `<div class="chat-msg-content"><strong>Support</strong><br>${escapeHtml(data?.message || "Inquiry logged (#" + (data?.id || "") + "). A pharmacist will review and follow up.")}</div><div class="chat-msg-time">Just now</div>`;
         container.appendChild(agentMsg);
         container.scrollTop = container.scrollHeight;
-      }, 1200);
-      container.scrollTop = container.scrollHeight;
+      } catch {
+        showToast("Could not send inquiry. Please try again.", "error");
+      }
     };
 
     // ── Enhanced Search ──
