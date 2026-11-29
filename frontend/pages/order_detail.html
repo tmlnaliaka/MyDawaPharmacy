@@ -116,6 +116,12 @@
 
     async function loadOrder() {
       if (!isAuth()) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
+      if (!orderId) {
+        loading.classList.add("hidden");
+        detailDiv.innerHTML = `<div class="empty-state"><h3>No order selected</h3><p>Select an order from the pharmacist dashboard to view its details.</p><a href="dashboard.html" class="btn btn-primary">Go to Dashboard</a></div>`;
+        detailDiv.classList.remove("hidden");
+        return;
+      }
       try {
         const res = await apiFetch(`/pharmacist/order/${orderId}`);
         if (!res.ok) { authRequired.classList.remove("hidden"); loading.classList.add("hidden"); return; }
