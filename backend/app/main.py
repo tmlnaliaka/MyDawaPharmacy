@@ -13,10 +13,13 @@ from .api.v1 import api_router
 from .api.v1.endpoints.auth import get_current_active_user
 from .core.config import settings
 from .core.middleware import InputSanitizationMiddleware, SecurityHeadersMiddleware
-from .db.base import get_db
+from .db.base import Base, engine, get_db
 from .models.models import User
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
+if "sqlite" in settings.DATABASE_URL:
+    Base.metadata.create_all(bind=engine)
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -108,6 +111,10 @@ def _resolve_frontend_file(path: str) -> Path | None:
         candidate = COMPONENTS_DIR / path[len("components/") :]
     else:
         candidate = PAGES_DIR / path
+        if not candidate.exists() and not path.endswith(".html"):
+            html_candidate = PAGES_DIR / f"{path}.html"
+            if html_candidate.exists():
+                candidate = html_candidate
 
     if not candidate.exists() or not candidate.is_file():
         return None
