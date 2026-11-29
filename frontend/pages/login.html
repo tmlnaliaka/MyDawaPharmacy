@@ -88,7 +88,11 @@
     const API_BASE = "/api/v1";
 
     // Redirect if already logged in
-    if (isAuth()) location.href = "index.html";
+    if (isAuth()) {
+      const u = JSON.parse(localStorage.getItem("pfy_user") || "null");
+      const isStaff = u?.roles?.some(r => ["pharmacist", "admin"].includes(typeof r === "string" ? r : r.name));
+      location.href = isStaff ? "dashboard.html" : "index.html";
+    }
 
     function buildLoginHTML(id) {
       return `
