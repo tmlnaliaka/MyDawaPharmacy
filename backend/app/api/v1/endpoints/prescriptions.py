@@ -47,14 +47,27 @@ def _get_file_size(file: UploadFile) -> int:
 
 @router.post("/upload")
 async def upload_prescription(
-    order_id: int = Form(...),
+    order_id: Optional[int] = Form(default=None),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    order = db.query(Order).filter(Order.id == order_id, Order.user_id == current_user.id).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
+    if order_id is not None:
+        order = db.query(Order).filter(Order.id == order_id, Order.user_id == current_user.id).first()
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found")
+    else:
+        order = Order(
+            user_id=current_user.id,
+            order_number=f"RX-{uuid.uuid4().hex[:8].upper()}",
+            status=OrderStatus.PENDING_VERIFICATION.value,
+            total_amount=0,
+            currency=settings.DEFAULT_CURRENCY,
+            notes="Created from standalone prescription upload",
+        )
+        db.add(order)
+        db.flush()
+        order_id = order.id
 
     ext = _validate_extension(file.filename or "")
     file_size = _get_file_size(file)
