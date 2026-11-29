@@ -1,18 +1,28 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
-from slowapi.errors import RateLimitExceeded
+from fastapi.responses import FileResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from prometheus_fastapi_instrumentator import Instrumentator
-from .core.config import settings
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
+
 from .api.v1 import api_router
-from .core.middleware import SecurityHeadersMiddleware, InputSanitizationMiddleware
+from .api.v1.endpoints.auth import get_current_active_user
+from .core.config import settings
+from .core.middleware import InputSanitizationMiddleware, SecurityHeadersMiddleware
+from .models.models import User
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = BASE_DIR / "frontend"
+if not FRONTEND_DIR.exists():
+    # Inside Docker container (/app/app/main.py -> /app/frontend)
+    alt = Path(__file__).resolve().parents[1] / "frontend"
+    if alt.exists():
+        FRONTEND_DIR = alt
+
 PAGES_DIR = FRONTEND_DIR / "pages"
 JS_DIR = FRONTEND_DIR / "js"
 CSS_DIR = FRONTEND_DIR / "css"
@@ -28,9 +38,12 @@ def _build_cors_origins() -> list[str]:
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
+_cors_origins = _build_cors_origins()
+_cors_allow_credentials = _cors_origins != ["*"]
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    description="Professional Digital Pharmacy Platform - HIPAA Compliant",
+    description="PharmForYou Digital Pharmacy Platform",
     version=settings.VERSION,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
 )
@@ -42,20 +55,28 @@ app.add_middleware(InputSanitizationMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_build_cors_origins(),
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials=_cors_allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-Instrumentator().instrument(app).expose(app, endpoint="/metrics")
+Instrumentator().instrument(app)
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/health", response_model_exclude_none=True)
 def health_check():
-    return {"status": "healthy", "version": settings.VERSION}
+    return {"status": "healthy", "version": settings.VERSION, "currency": settings.DEFAULT_CURRENCY}
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics(current_user: User = Depends(get_current_active_user)):
+    roles = [r.name for r in current_user.roles]
+    if "admin" not in roles:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 def _resolve_frontend_file(path: str) -> Path | None:
