@@ -98,7 +98,7 @@
           <button class="tab-btn" id="tab-admin-${id}">Admin</button>
         </div>
 
-        <div class="demo-box" style="margin-bottom:16px">
+        <div class="demo-box" id="demo-box-${id}" style="margin-bottom:16px;display:none">
           <div style="font-weight:600;font-size:var(--text-xs);margin-bottom:8px;color:var(--color-text-muted)">DEMO CREDENTIALS</div>
           <div class="demo-row">
             <button type="button" class="demo-chip" id="fill-customer-${id}">Customer</button>
@@ -316,6 +316,19 @@
     // Initialize both instances
     initForms("d");
     initForms("m");
+
+    // Only display 1-click demo credentials when backend DEMO_MODE=true
+    fetch(API_BASE + "/content/config")
+      .then(r => r.ok ? r.json() : { demo_mode: false })
+      .then(cfg => {
+        if (cfg.demo_mode) {
+          ["demo-box-d", "demo-box-m"].forEach(boxId => {
+            const el = document.getElementById(boxId);
+            if (el) el.style.display = "block";
+          });
+        }
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
