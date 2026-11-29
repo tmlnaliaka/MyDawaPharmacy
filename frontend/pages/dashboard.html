@@ -1,179 +1,297 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pharmacist Dashboard - PharmForYou</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/main.css">
-    <style>
-        body { font-family: var(--font); background: var(--color-bg); color: var(--color-text); }
-        .sidebar-bg { background: var(--color-ink); }
-        .primary-color { color: var(--color-primary-border); }
-        .primary-bg { background-color: var(--color-primary); }
-        .gradient-bg { background: var(--color-primary); }
-        .gradient-bg:hover { background: var(--color-primary-hover); }
-        .status-pending { background: var(--color-warning-soft); color: var(--color-accent-text); }
-        .status-approved { background: var(--color-success-soft); color: var(--color-success); }
-        .status-rejected { background: var(--color-danger-soft); color: var(--color-danger); }
-        .card-shadow { border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pharmacist Dashboard - PharmForYou</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .queue-list { display: flex; flex-direction: column; gap: var(--space-4); }
+    .queue-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+    .queue-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); margin-bottom: var(--space-3); flex-wrap: wrap; }
+    .queue-meta { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: 4px; }
+    .queue-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap; }
+    .user-chip { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-secondary); }
+    .dash-tabs { max-width: 680px; margin-bottom: var(--space-6); }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="bg-gray-100">
-    <div class="flex h-screen">
-        <aside class="sidebar-bg w-64 text-white p-4 hidden md:block">
-            <div class="flex items-center space-x-3 mb-8">
-                <i class="fas fa-prescription-bottle-alt text-3xl primary-color"></i>
-                <h1 class="text-xl font-bold">Pharm<span class="primary-color">ForYou</span></h1>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-plus"></i></div>
+        <span class="sidebar-logo-text">PharmForYou</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link active"><i class="fas fa-home"></i><span>Dashboard</span></a>
+        <a href="inventory.html" class="sidebar-link"><i class="fas fa-boxes"></i><span>Inventory</span></a>
+        <a href="audit-logs.html" class="sidebar-link"><i class="fas fa-history"></i><span>Audit Logs</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="sidebar-link"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <h2 style="font-size:var(--text-xl)">Pharmacist Portal</h2>
+        <div id="user-info" class="user-chip">
+          <span id="staff-name">Pharmacist</span>
+          <div class="avatar" id="staff-avatar">P</div>
+        </div>
+      </header>
+
+      <section class="dashboard-content">
+        <div id="auth-required" class="empty-state hidden">
+          <div class="empty-state-icon"><i class="fas fa-lock"></i></div>
+          <h3>Staff Access Required</h3>
+          <p>Please log in as a pharmacist or administrator.</p>
+          <a href="login.html" class="btn btn-primary">Login</a>
+        </div>
+
+        <div id="portal-body">
+          <div class="tab-bar dash-tabs" id="portal-tabs">
+            <button class="tab-btn active" data-tab="orders">Pending Orders</button>
+            <button class="tab-btn" data-tab="hiv">HIV Tests</button>
+            <button class="tab-btn" data-tab="consultations">Consultations</button>
+            <button class="tab-btn" data-tab="inquiries">Inquiries</button>
+          </div>
+
+          <div id="tab-orders" class="queue-list">
+            <div class="empty-state"><p>Loading orders...</p></div>
+          </div>
+          <div id="tab-hiv" class="queue-list hidden"></div>
+          <div id="tab-consultations" class="queue-list hidden"></div>
+          <div id="tab-inquiries" class="queue-list hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { getUser, clearAuth, isAuth, apiFetch, showToast, escapeHtml, fmt } from "/js/api.js";
+
+    const authRequired = document.getElementById("auth-required");
+    const portalBody = document.getElementById("portal-body");
+    const ordersEl = document.getElementById("tab-orders");
+    const hivEl = document.getElementById("tab-hiv");
+    const consultsEl = document.getElementById("tab-consultations");
+    const inquiriesEl = document.getElementById("tab-inquiries");
+
+    function renderUser() {
+      const user = getUser();
+      const name = user?.full_name || "Pharmacist";
+      document.getElementById("staff-name").textContent = name;
+      document.getElementById("staff-avatar").textContent = name.slice(0, 1).toUpperCase();
+    }
+
+    function showAuthRequired() {
+      authRequired.classList.remove("hidden");
+      portalBody.classList.add("hidden");
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearAuth();
+      location.href = "index.html";
+    });
+
+    // Tab switching
+    document.getElementById("portal-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tab]");
+      if (!btn) return;
+      document.querySelectorAll("#portal-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      ["orders", "hiv", "consultations", "inquiries"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "orders") loadOrders();
+      if (tab === "hiv") loadHivTests();
+      if (tab === "consultations") loadConsultations();
+      if (tab === "inquiries") loadInquiries();
+    });
+
+    async function loadOrders() {
+      if (!isAuth()) { showAuthRequired(); return; }
+      try {
+        const res = await apiFetch("/pharmacist/pending-orders");
+        if (!res.ok) { showAuthRequired(); return; }
+        const orders = await res.json();
+        if (!orders.length) {
+          ordersEl.innerHTML = `<div class="empty-state"><h3>No pending orders</h3><p>All prescription orders have been reviewed.</p></div>`;
+          return;
+        }
+        ordersEl.innerHTML = orders.map(o => `
+          <div class="queue-card" data-id="${o.id}">
+            <div class="queue-card-top">
+              <div>
+                <h3 style="font-size:var(--text-base)">${escapeHtml(o.order_number)}</h3>
+                <p class="queue-meta">Customer: ${escapeHtml(o.customer_name || o.user_id)} · ${escapeHtml(o.created_at ? new Date(o.created_at).toLocaleString() : "Pending")}</p>
+              </div>
+              <span class="badge badge-pending">${escapeHtml(o.status)}</span>
             </div>
-            <nav class="space-y-2">
-                <a href="dashboard.html" class="flex items-center space-x-3 p-3 rounded-lg bg-white bg-opacity-10 primary-color">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="inventory.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition">
-                    <i class="fas fa-boxes"></i>
-                    <span>Inventory</span>
-                </a>
-                <a href="audit-logs.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition">
-                    <i class="fas fa-history"></i>
-                    <span>Audit Logs</span>
-                </a>
-                <button id="logout-btn" class="w-full flex items-center space-x-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition mt-auto">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </button>
-            </nav>
-        </aside>
+            <p style="font-size:var(--text-sm);font-weight:600">Total: ${fmt(o.total_amount)}</p>
+            <div class="queue-actions">
+              <a href="order_detail.html?id=${o.id}" class="btn btn-outline btn-sm">Details</a>
+              <button class="btn btn-ghost btn-sm reject-btn">Reject</button>
+              <button class="btn btn-primary btn-sm verify-btn">Verify &amp; Approve</button>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        ordersEl.innerHTML = `<div class="alert alert-danger">Could not load pending orders.</div>`;
+      }
+    }
 
-        <main class="flex-1 overflow-y-auto">
-            <header class="bg-white border-b border-slate-200 p-4 flex justify-between items-center">
-                <h2 class="text-xl font-bold text-slate-900">Pending Prescription Orders</h2>
-                <div id="user-info" class="hidden md:flex items-center space-x-3">
-                    <span class="text-sm text-slate-700 font-medium"></span>
-                    <div class="w-9 h-9 bg-sky-600 primary-bg rounded-full flex items-center justify-center text-white text-sm font-semibold"></div>
-                </div>
-            </header>
-
-            <section class="p-6">
-                <div id="orders-container" class="grid gap-4">
-                    <div class="text-center py-20 text-gray-500">Loading orders...</div>
-                </div>
-                <div id="auth-required" class="hidden text-center py-20 text-gray-500">
-                    <i class="fas fa-lock text-6xl mb-4"></i>
-                    <p class="text-xl mb-4">Please log in as a pharmacist or administrator</p>
-                    <a href="login.html" class="gradient-bg text-white px-6 py-3 rounded-full font-bold">Login / Register</a>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <div id="toast-container"></div>
-
-    <script type="module">
-        const API_BASE = "/api/v1";
-
-        function getUser() { try { return JSON.parse(localStorage.getItem("pfy_user")); } catch { return null; } }
-        function getToken() { return localStorage.getItem("pfy_token"); }
-        function logout() { localStorage.removeItem("pfy_token"); localStorage.removeItem("pfy_user"); }
-        function showToast(message, type = "info") {
-            const container = document.getElementById("toast-container");
-            if (!container) return;
-            const colors = { success: "bg-emerald-600", error: "bg-rose-600", info: "bg-sky-600" };
-            const toast = document.createElement("div");
-            toast.className = `fixed bottom-4 right-4 z-50 ${colors[type] || colors.info} text-white px-5 py-3 rounded-xl shadow-lg`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
+    async function loadHivTests() {
+      hivEl.innerHTML = `<div class="empty-state"><p>Loading HIV test submissions...</p></div>`;
+      try {
+        const res = await apiFetch("/hiv-tests/");
+        if (!res.ok) throw new Error();
+        const items = await res.json();
+        if (!items.length) {
+          hivEl.innerHTML = `<div class="empty-state"><h3>No HIV test submissions</h3><p>Uploaded test results will appear here for review.</p></div>`;
+          return;
         }
+        hivEl.innerHTML = items.map(s => `
+          <div class="queue-card" data-hiv-id="${s.id}">
+            <div class="queue-card-top">
+              <div>
+                <h3 style="font-size:var(--text-base)">${escapeHtml(s.customer_name)} · ${escapeHtml(s.test_type.toUpperCase())}</h3>
+                <p class="queue-meta">Facility: ${escapeHtml(s.facility)} · Date: ${escapeHtml(s.test_date)} · Result: ${escapeHtml(s.test_result)}</p>
+              </div>
+              <span class="badge ${s.status === "REVIEWED" ? "badge-approved" : "badge-pending"}">${escapeHtml(s.status)}</span>
+            </div>
+            <p style="font-size:var(--text-sm);color:var(--color-text-secondary)">File: ${escapeHtml(s.original_filename)}${s.notes ? ` — ${escapeHtml(s.notes)}` : ""}</p>
+            ${s.review_notes ? `<p class="queue-meta">Review notes: ${escapeHtml(s.review_notes)}</p>` : ""}
+            <div class="queue-actions">
+              <button class="btn btn-outline btn-sm hiv-review-btn" data-status="FOLLOW_UP">Flag Follow-up</button>
+              <button class="btn btn-primary btn-sm hiv-review-btn" data-status="REVIEWED">Mark Reviewed</button>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        hivEl.innerHTML = `<div class="alert alert-danger">Could not load HIV test submissions.</div>`;
+      }
+    }
 
-        const ordersContainer = document.getElementById("orders-container");
-        const authRequired = document.getElementById("auth-required");
-        const logoutBtn = document.getElementById("logout-btn");
-
-        function renderUser() {
-            const user = getUser();
-            const nameEl = document.querySelector("#user-info span");
-            const avatarEl = document.querySelector("#user-info .bg-sky-600");
-            if (nameEl) nameEl.textContent = user?.full_name || "Pharmacist";
-            if (avatarEl) avatarEl.textContent = (user?.full_name || "P").slice(0, 1).toUpperCase();
+    async function loadConsultations() {
+      consultsEl.innerHTML = `<div class="empty-state"><p>Loading consultations...</p></div>`;
+      try {
+        const res = await apiFetch("/doctor/consultations/queue");
+        if (!res.ok) throw new Error();
+        const items = await res.json();
+        if (!items.length) {
+          consultsEl.innerHTML = `<div class="empty-state"><h3>No consultation requests</h3><p>Booked consultations will appear here.</p></div>`;
+          return;
         }
+        consultsEl.innerHTML = items.map(c => `
+          <div class="queue-card" data-consult-id="${c.id}">
+            <div class="queue-card-top">
+              <div>
+                <h3 style="font-size:var(--text-base)">${escapeHtml(c.customer_name)} · ${escapeHtml(c.consultation_type)} (${escapeHtml(c.mode)})</h3>
+                <p class="queue-meta">${c.preferred_date ? `${escapeHtml(c.preferred_date)} ${escapeHtml(c.preferred_time || "")}` : "No slot specified"}</p>
+              </div>
+              <span class="badge ${c.status === "completed" || c.status === "accepted" ? "badge-approved" : "badge-pending"}">${escapeHtml(c.status)}</span>
+            </div>
+            <p style="font-size:var(--text-sm);color:var(--color-text-secondary)">${escapeHtml(c.request)}</p>
+            ${c.response ? `<p class="queue-meta">Response: ${escapeHtml(c.response)}</p>` : ""}
+            <div class="queue-actions">
+              <button class="btn btn-outline btn-sm consult-btn" data-status="accepted">Accept</button>
+              <button class="btn btn-primary btn-sm consult-btn" data-status="completed">Respond &amp; Complete</button>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        consultsEl.innerHTML = `<div class="alert alert-danger">Could not load consultations.</div>`;
+      }
+    }
 
-        async function apiFetch(path, options = {}) {
-            const headers = { ...(options.headers || {}), "Content-Type": "application/json" };
-            const token = getToken();
-            if (token) headers.Authorization = `Bearer ${token}`;
-            const res = await fetch(API_BASE + path, { ...options, headers });
-            if (res.status === 401) { logout(); location.href = "login.html"; }
-            return res;
+    async function loadInquiries() {
+      inquiriesEl.innerHTML = `<div class="empty-state"><p>Loading support inquiries...</p></div>`;
+      try {
+        const res = await apiFetch("/content/inquiries");
+        if (!res.ok) throw new Error();
+        const items = await res.json();
+        if (!items.length) {
+          inquiriesEl.innerHTML = `<div class="empty-state"><h3>No support inquiries</h3><p>Customer questions sent from the storefront will appear here.</p></div>`;
+          return;
         }
+        inquiriesEl.innerHTML = items.map(q => `
+          <div class="queue-card" data-inquiry-id="${q.id}">
+            <div class="queue-card-top">
+              <div>
+                <h3 style="font-size:var(--text-base)">${escapeHtml(q.name)} ${q.email ? `(${escapeHtml(q.email)})` : ""}</h3>
+                <p class="queue-meta">${q.created_at ? new Date(q.created_at).toLocaleString() : ""}</p>
+              </div>
+              <span class="badge ${q.status === "RESPONDED" ? "badge-approved" : "badge-pending"}">${escapeHtml(q.status)}</span>
+            </div>
+            <p style="font-size:var(--text-sm);color:var(--color-text-secondary)">${escapeHtml(q.message)}</p>
+            ${q.response ? `<p class="queue-meta">Reply: ${escapeHtml(q.response)}</p>` : ""}
+            <div class="queue-actions">
+              <button class="btn btn-primary btn-sm inquiry-reply-btn">Reply</button>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        inquiriesEl.innerHTML = `<div class="alert alert-danger">Could not load inquiries.</div>`;
+      }
+    }
 
-        async         function errorText(res) {
-            try { return (await res.json()).detail || "Error"; } catch { return "Error"; }
-        }
+    // Order actions
+    ordersEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const orderId = btn.closest("[data-id]")?.dataset.id;
+      if (!orderId) return;
+      if (btn.classList.contains("verify-btn")) {
+        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "APPROVE" }) });
+        if (res.ok) { showToast("Order approved", "success"); loadOrders(); }
+      } else if (btn.classList.contains("reject-btn")) {
+        const notes = prompt("Reason for rejection (optional):") || "Rejected";
+        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "REJECT", notes }) });
+        if (res.ok) { showToast("Order rejected", "success"); loadOrders(); }
+      }
+    });
 
-        function escapeHtml(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    // HIV test review actions
+    hivEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".hiv-review-btn");
+      if (!btn) return;
+      const id = btn.closest("[data-hiv-id]")?.dataset.hivId;
+      const notes = prompt("Clinical review notes (optional):") || "";
+      const res = await apiFetch(`/hiv-tests/${id}/review`, { method: "POST", body: JSON.stringify({ status: btn.dataset.status, review_notes: notes }) });
+      if (res.ok) { showToast("HIV submission updated", "success"); loadHivTests(); }
+    });
 
-        function formatCurrency(v) { return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(v) || 0); }
+    // Consultation actions
+    consultsEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".consult-btn");
+      if (!btn) return;
+      const id = btn.closest("[data-consult-id]")?.dataset.consultId;
+      const response = prompt("Enter clinician response / notes:");
+      if (!response) return;
+      const res = await apiFetch(`/doctor/consultations/${id}/respond`, { method: "POST", body: JSON.stringify({ status: btn.dataset.status, response }) });
+      if (res.ok) { showToast("Consultation updated", "success"); loadConsultations(); }
+    });
 
-        async function loadOrders() {
-            if (!getToken()) { authRequired.classList.remove("hidden"); ordersContainer.classList.add("hidden"); return; }
-            try {
-                const res = await apiFetch("/pharmacist/pending-orders");
-                if (!res.ok) { authRequired.classList.remove("hidden"); ordersContainer.classList.add("hidden"); return; }
-                const orders = await res.json();
-                authRequired.classList.add("hidden"); ordersContainer.classList.remove("hidden");
-                if (!orders.length) { ordersContainer.innerHTML = `<div class="text-center py-20 text-gray-500">No pending orders</div>`; return; }
-                ordersContainer.innerHTML = orders.map(o => `
-                    <div class="bg-white rounded-xl card-shadow p-6" data-id="${o.id}">
-                        <div class="flex justify-between items-start mb-4">
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-800">${escapeHtml(o.order_number)}</h3>
-                                <p class="text-sm text-gray-600">Customer: ${escapeHtml(o.customer_name || o.user_id)} • ${escapeHtml(o.created_at ? new Date(o.created_at).toLocaleString() : "Pending")}</p>
-                            </div>
-                            <span class="status-pending px-3 py-1 rounded-full text-sm font-medium">${escapeHtml(o.status)}</span>
-                        </div>
-                        <p class="text-sm text-gray-600 mb-4">Total: ${formatCurrency(o.total_amount)}</p>
-                        <div class="flex justify-end space-x-3">
-                            <button class="view-btn gradient-bg text-white px-4 py-1 rounded-md text-sm font-medium hover:opacity-90 transition" onclick="window.location.href='order_detail.html?id=${o.id}'">
-                                <i class="fas fa-eye mr-1"></i>Details
-                            </button>
-                            <button class="reject-btn px-6 py-2 border border-gray-300 rounded-lg font-medium hover:bg-gray-100 transition">
-                                <i class="fas fa-times mr-2"></i>Reject
-                            </button>
-                            <button class="verify-btn gradient-bg text-white px-6 py-2 rounded-lg font-medium hover:opacity-90 transition">
-                                <i class="fas fa-check mr-2"></i>Verify & Approve
-                            </button>
-                        </div>
-                    </div>
-                `).join("");
-            } catch {
-                ordersContainer.innerHTML = `<div class="text-center py-20 text-rose-600">Could not load orders.</div>`;
-            }
-        }
+    // Inquiry actions
+    inquiriesEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".inquiry-reply-btn");
+      if (!btn) return;
+      const id = btn.closest("[data-inquiry-id]")?.dataset.inquiryId;
+      const response = prompt("Enter reply to customer:");
+      if (!response) return;
+      const res = await apiFetch(`/content/inquiries/${id}/respond`, { method: "POST", body: JSON.stringify({ response }) });
+      if (res.ok) { showToast("Inquiry reply saved", "success"); loadInquiries(); }
+    });
 
-        ordersContainer.addEventListener("click", async (e) => {
-            const btn = e.target.closest("button");
-            if (!btn) return;
-            const orderEl = btn.closest("[data-id]");
-            const orderId = orderEl?.dataset.id;
-            if (!orderId) return;
-            const notes = orderEl.querySelector("textarea")?.value || null;
-            if (btn.classList.contains("verify-btn")) {
-                const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "APPROVE", notes }) });
-                if (res.ok) { showToast("Order approved", "success"); loadOrders(); }
-            }
-            if (btn.classList.contains("reject-btn")) {
-                const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "REJECT", notes: notes || "Rejected" }) });
-                if (res.ok) { showToast("Order rejected", "success"); loadOrders(); }
-            }
-        });
-
-        logoutBtn.addEventListener("click", () => { logout(); location.href = "index.html"; });
-
-        renderUser();
-        document.addEventListener("DOMContentLoaded", loadOrders);
-    </script>
+    renderUser();
+    loadOrders();
+  </script>
 </body>
 </html>
