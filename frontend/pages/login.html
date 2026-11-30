@@ -131,6 +131,9 @@
             <button type="submit" class="btn btn-primary btn-block" id="login-submit-${id}" style="margin-top:8px">
               Sign In
             </button>
+            <div style="text-align:right;font-size:.82rem;">
+              <a href="#" id="show-reset-${id}" style="color:var(--color-primary);font-weight:600;">Forgot password?</a>
+            </div>
           </div>
         </form>
 
@@ -276,6 +279,74 @@
         container.innerHTML = buildRegisterHTML(id);
         initRegister(id, container);
       };
+
+      // Show password reset
+      const resetLink = document.getElementById(`show-reset-${id}`);
+      if (resetLink) {
+        resetLink.onclick = (e) => {
+          e.preventDefault();
+          container.innerHTML = `
+            <div style="margin-bottom:20px">
+              <h2 style="font-size:var(--text-xl);font-weight:700">Reset Password</h2>
+              <p style="color:var(--color-text-muted);font-size:var(--text-sm);margin-top:4px">Enter your account email to request a password reset token.</p>
+            </div>
+            <form id="reset-req-form-${id}" style="display:flex;flex-direction:column;gap:12px;">
+              <input class="form-control" id="reset-email-${id}" type="email" placeholder="you@example.com" required>
+              <button type="submit" class="btn btn-primary btn-block" id="reset-req-btn-${id}">Request Reset</button>
+            </form>
+            <form id="reset-confirm-form-${id}" style="display:none;flex-direction:column;gap:12px;margin-top:16px;">
+              <input class="form-control" id="reset-token-${id}" type="text" placeholder="Reset token" required>
+              <input class="form-control" id="reset-newpw-${id}" type="password" placeholder="New password (min. 8 characters)" minlength="8" required>
+              <button type="submit" class="btn btn-primary btn-block" id="reset-confirm-btn-${id}">Set New Password</button>
+            </form>
+            <div class="divider">or</div>
+            <div style="text-align:center;font-size:.875rem"><a href="#" id="back-login-${id}" style="color:var(--primary);font-weight:700">Back to Sign In</a></div>
+          `;
+          document.getElementById(`back-login-${id}`).onclick = (ev) => { ev.preventDefault(); initForms(id); };
+          document.getElementById(`reset-req-form-${id}`).onsubmit = async (ev) => {
+            ev.preventDefault();
+            const btn = document.getElementById(`reset-req-btn-${id}`);
+            btn.disabled = true; btn.textContent = "Sending...";
+            try {
+              const res = await fetch(API_BASE + "/auth/password-reset/request", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: document.getElementById(`reset-email-${id}`).value.trim() })
+              });
+              const data = await res.json().catch(() => ({}));
+              showToast(data.message || "Reset instructions issued", "success");
+              const confirmForm = document.getElementById(`reset-confirm-form-${id}`);
+              confirmForm.style.display = "flex";
+              if (data.reset_token) {
+                document.getElementById(`reset-token-${id}`).value = data.reset_token;
+              }
+            } catch {
+              showToast("Could not request password reset", "error");
+            } finally {
+              btn.disabled = false; btn.textContent = "Request Reset";
+            }
+          };
+          document.getElementById(`reset-confirm-form-${id}`).onsubmit = async (ev) => {
+            ev.preventDefault();
+            const btn = document.getElementById(`reset-confirm-btn-${id}`);
+            btn.disabled = true; btn.textContent = "Updating...";
+            try {
+              const res = await fetch(API_BASE + "/auth/password-reset/confirm", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  token: document.getElementById(`reset-token-${id}`).value.trim(),
+                  new_password: document.getElementById(`reset-newpw-${id}`).value,
+                })
+              });
+              if (!res.ok) throw new Error(await errorText(res));
+              showToast("Password reset! You can now sign in.", "success");
+              initForms(id);
+            } catch (err) {
+              showToast(err.message || "Reset failed", "error");
+              btn.disabled = false; btn.textContent = "Set New Password";
+            }
+          };
+        };
+      }
     }
 
     function initRegister(id, container) {
