@@ -1,8 +1,11 @@
+import logging
+import time
+import uuid
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from prometheus_fastapi_instrumentator import Instrumentator
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -72,6 +75,25 @@ Instrumentator().instrument(app)
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 
+logger = logging.getLogger("pharmforyou.app")
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex
+    logger.exception(
+        "Unhandled exception on %s %s [request_id=%s]",
+        request.method,
+        request.url.path,
+        request_id,
+    )
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "request_id": request_id},
+        headers={"X-Request-ID": request_id},
+    )
+
+
 @app.get("/health", response_model_exclude_none=True)
 def health_check():
     return {"status": "healthy", "version": settings.VERSION, "currency": settings.DEFAULT_CURRENCY}
@@ -79,11 +101,14 @@ def health_check():
 
 @app.get("/ready", response_model_exclude_none=True)
 def readiness_check(db: Session = Depends(get_db)):
+    started = time.perf_counter()
     try:
         db.execute(text("SELECT 1"))
-    except Exception:
+    except Exception as exc:
+        logger.warning("Readiness database check failed: %s", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Database unavailable")
-    return {"status": "ready", "database": "connected"}
+    latency_ms = round((time.perf_counter() - started) * 1000, 2)
+    return {"status": "ready", "database": "connected", "db_latency_ms": latency_ms}
 
 
 @app.get("/metrics", include_in_schema=False)
