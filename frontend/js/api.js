@@ -9,7 +9,18 @@ export function getToken() { return localStorage.getItem("pfy_token"); }
 export function getUser() { try { return JSON.parse(localStorage.getItem("pfy_user")); } catch { return null; } }
 export function setToken(t) { localStorage.setItem("pfy_token", t); }
 export function setUser(u) { localStorage.setItem("pfy_user", JSON.stringify(u)); }
-export function clearAuth() { localStorage.removeItem("pfy_token"); localStorage.removeItem("pfy_user"); }
+export function clearAuth() {
+  const token = localStorage.getItem("pfy_token");
+  localStorage.removeItem("pfy_token");
+  localStorage.removeItem("pfy_user");
+  if (token) {
+    fetch(API_BASE + "/auth/logout", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      keepalive: true,
+    }).catch(() => {});
+  }
+}
 export function isAuth() { return !!getToken(); }
 
 // Roles: user object contains a roles array from /me
@@ -24,9 +35,25 @@ export async function apiFetch(path, options = {}) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(API_BASE + path, { ...options, headers });
-  if (res.status === 401) { clearAuth(); location.href = "/pages/login.html"; }
-  return res;
+
+  let controller = null;
+  let timer = null;
+  let signal = options.signal;
+  if (!signal && typeof AbortController !== "undefined") {
+    controller = new AbortController();
+    signal = controller.signal;
+    timer = setTimeout(() => controller.abort(), options.timeoutMs || 15000);
+  }
+  try {
+    const res = await fetch(API_BASE + path, { ...options, headers, signal });
+    if (res.status === 401 && !location.pathname.includes("login")) {
+      clearAuth();
+      location.href = "/pages/login.html";
+    }
+    return res;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export async function errorText(res) {
