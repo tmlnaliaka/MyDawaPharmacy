@@ -194,11 +194,23 @@
 
     document.addEventListener("click", async (e) => {
       const btn = e.target.closest("button");
-      if (!btn || !btn.dataset.id) return;
+      if (!btn || !btn.dataset.id || btn.disabled) return;
       const id = Number(btn.dataset.id);
       if (btn.classList.contains("verify-btn")) {
-        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: id, action: "APPROVE" }) });
-        if (res.ok) { showToast("Order approved", "success"); loadOrder(); }
+        const orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = "Approving...";
+        try {
+          const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: id, action: "APPROVE" }) });
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Could not approve order");
+          showToast("Order approved", "success");
+          await loadOrder();
+        } catch (err) {
+          showToast(err?.message || "Could not approve order", "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }
       } else if (btn.classList.contains("reject-btn")) {
         const notes = await openInputModal({
           title: "Reject Order",
@@ -208,8 +220,20 @@
           submitText: "Reject Order",
         });
         if (notes === null) return;
-        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: id, action: "REJECT", notes: notes || "Rejected" }) });
-        if (res.ok) { showToast("Order rejected", "success"); loadOrder(); }
+        const orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = "Rejecting...";
+        try {
+          const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: id, action: "REJECT", notes: notes || "Rejected" }) });
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Could not reject order");
+          showToast("Order rejected", "success");
+          await loadOrder();
+        } catch (err) {
+          showToast(err?.message || "Could not reject order", "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }
       }
     });
 

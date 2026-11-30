@@ -242,15 +242,34 @@
       }
     }
 
+    async function runAction(btn, fn) {
+      if (btn.disabled) return;
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        await fn();
+      } catch (err) {
+        showToast(err?.message || "Action failed. Please try again.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    }
+
     // Order actions
     ordersEl.addEventListener("click", async (e) => {
       const btn = e.target.closest("button");
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const orderId = btn.closest("[data-id]")?.dataset.id;
       if (!orderId) return;
       if (btn.classList.contains("verify-btn")) {
-        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "APPROVE" }) });
-        if (res.ok) { showToast("Order approved", "success"); loadOrders(); }
+        await runAction(btn, async () => {
+          const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "APPROVE" }) });
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Could not approve order");
+          showToast("Order approved", "success");
+          await loadOrders();
+        });
       } else if (btn.classList.contains("reject-btn")) {
         const notes = await openInputModal({
           title: "Reject Order",
@@ -260,15 +279,19 @@
           submitText: "Reject Order",
         });
         if (notes === null) return;
-        const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "REJECT", notes: notes || "Rejected" }) });
-        if (res.ok) { showToast("Order rejected", "success"); loadOrders(); }
+        await runAction(btn, async () => {
+          const res = await apiFetch("/pharmacist/verify-order", { method: "POST", body: JSON.stringify({ order_id: Number(orderId), action: "REJECT", notes: notes || "Rejected" }) });
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Could not reject order");
+          showToast("Order rejected", "success");
+          await loadOrders();
+        });
       }
     });
 
     // HIV test review actions
     hivEl.addEventListener("click", async (e) => {
       const btn = e.target.closest(".hiv-review-btn");
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const id = btn.closest("[data-hiv-id]")?.dataset.hivId;
       const notes = await openInputModal({
         title: "Clinical Review Notes",
@@ -278,14 +301,18 @@
         submitText: "Save Review",
       });
       if (notes === null) return;
-      const res = await apiFetch(`/hiv-tests/${id}/review`, { method: "POST", body: JSON.stringify({ status: btn.dataset.status, review_notes: notes }) });
-      if (res.ok) { showToast("HIV submission updated", "success"); loadHivTests(); }
+      await runAction(btn, async () => {
+        const res = await apiFetch(`/hiv-tests/${id}/review`, { method: "POST", body: JSON.stringify({ status: btn.dataset.status, review_notes: notes }) });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Could not update HIV submission");
+        showToast("HIV submission updated", "success");
+        await loadHivTests();
+      });
     });
 
     // Consultation actions
     consultsEl.addEventListener("click", async (e) => {
       const btn = e.target.closest(".consult-btn");
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const id = btn.closest("[data-consult-id]")?.dataset.consultId;
       const response = await openInputModal({
         title: "Clinician Response",
@@ -295,14 +322,18 @@
         submitText: "Send Response",
       });
       if (!response) return;
-      const res = await apiFetch(`/doctor/consultations/${id}/respond`, { method: "POST", body: JSON.stringify({ status: btn.dataset.status, response }) });
-      if (res.ok) { showToast("Consultation updated", "success"); loadConsultations(); }
+      await runAction(btn, async () => {
+        const res = await apiFetch(`/doctor/consultations/${id}/respond`, { method: "POST", body: JSON.stringify({ status: btn.dataset.status, response }) });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Could not update consultation");
+        showToast("Consultation updated", "success");
+        await loadConsultations();
+      });
     });
 
     // Inquiry actions
     inquiriesEl.addEventListener("click", async (e) => {
       const btn = e.target.closest(".inquiry-reply-btn");
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const id = btn.closest("[data-inquiry-id]")?.dataset.inquiryId;
       const response = await openInputModal({
         title: "Reply to Customer Inquiry",
@@ -312,8 +343,12 @@
         submitText: "Save Reply",
       });
       if (!response) return;
-      const res = await apiFetch(`/content/inquiries/${id}/respond`, { method: "POST", body: JSON.stringify({ response }) });
-      if (res.ok) { showToast("Inquiry reply saved", "success"); loadInquiries(); }
+      await runAction(btn, async () => {
+        const res = await apiFetch(`/content/inquiries/${id}/respond`, { method: "POST", body: JSON.stringify({ response }) });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Could not save reply");
+        showToast("Inquiry reply saved", "success");
+        await loadInquiries();
+      });
     });
 
     renderUser();
