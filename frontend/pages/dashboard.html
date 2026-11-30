@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,16 +8,62 @@
   <link rel="stylesheet" href="/css/main.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    .queue-list { display: flex; flex-direction: column; gap: var(--space-4); }
-    .queue-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
-    .queue-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); margin-bottom: var(--space-3); flex-wrap: wrap; }
-    .queue-meta { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: 4px; }
-    .queue-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap; }
-    .user-chip { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); font-weight: 500; color: var(--color-text-secondary); }
-    .dash-tabs { max-width: 680px; margin-bottom: var(--space-6); }
-    .hidden { display: none !important; }
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .queue-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+
+    .queue-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-4);
+      margin-bottom: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .queue-meta {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-top: 4px;
+    }
+
+    .queue-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--color-text-secondary);
+    }
+
+    .dash-tabs {
+      max-width: 680px;
+      margin-bottom: var(--space-6);
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
+
 <body>
   <div class="dashboard-layout">
     <aside class="sidebar">
@@ -60,7 +107,9 @@
           </div>
 
           <div id="tab-orders" class="queue-list">
-            <div class="empty-state"><p>Loading orders...</p></div>
+            <div class="empty-state">
+              <p>Loading orders...</p>
+            </div>
           </div>
           <div id="tab-hiv" class="queue-list hidden"></div>
           <div id="tab-consultations" class="queue-list hidden"></div>
@@ -355,4 +404,5 @@
     loadOrders();
   </script>
 </body>
+
 </html>
