@@ -129,7 +129,24 @@ def check_mpesa_status(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Check M-Pesa transaction status."""
+    """Check M-Pesa transaction status (owner, pharmacist, or admin only)."""
+    from app.models.models import MpesaTransaction
+
+    txn = (
+        db.query(MpesaTransaction)
+        .filter(
+            MpesaTransaction.merchant_request_id == merchant_request_id,
+            MpesaTransaction.checkout_request_id == checkout_request_id,
+        )
+        .first()
+    )
+    if not txn:
+        raise HTTPException(status_code=404, detail="M-Pesa transaction not found")
+
+    owner_id = txn.payment.order.user_id if (txn.payment and txn.payment.order) else None
+    if owner_id != current_user.id and not _has_staff_role(current_user):
+        raise HTTPException(status_code=403, detail="Access denied")
+
     try:
         return mpesa_service.check_transaction_status(
             merchant_request_id=merchant_request_id,
@@ -378,16 +395,19 @@ def create_delivery_receipt(
         raise HTTPException(status_code=500, detail=f"Failed to create receipt: {str(e)}")
 
 
+def _require_staff(current_user: User = Depends(get_current_active_user)) -> User:
+    if not _has_staff_role(current_user):
+        raise HTTPException(status_code=403, detail="Staff authorization required")
+    return current_user
+
+
 @router.post("/delivery/verify", response_model=DeliveryVerificationResponse)
 def verify_delivery_receipt(
     request: DeliveryVerificationRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(_require_staff),
 ):
     """Verify a delivery receipt (pharmacist or admin only)."""
-    if not _has_staff_role(current_user):
-        raise HTTPException(status_code=403, detail="Staff authorization required to verify delivery receipts")
-
     receipt_number = sanitize_text(request.receipt_number)
     verification_code = sanitize_text(request.verification_code)
     try:
