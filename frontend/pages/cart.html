@@ -232,21 +232,50 @@
       document.getElementById("sum-total").textContent = fmt(cart.total || 0);
     }
 
+    let cartBusy = false;
+    function setCartBusy(busy) {
+      cartBusy = busy;
+      cartItemsEl.querySelectorAll("button, input").forEach(el => { el.disabled = busy; });
+      const applyBtn = document.getElementById("apply-discount");
+      if (applyBtn) applyBtn.disabled = busy;
+    }
+
     async function updateQty(id, qty) {
+      if (cartBusy) return;
       if (qty < 1) { await removeItem(id); return; }
-      const res = await apiFetch(`/cart/items/${id}`, { method: "PUT", body: JSON.stringify({ quantity: qty }) });
-      if (res.ok) await loadCart();
-      else showToast("Failed to update quantity", "error");
+      setCartBusy(true);
+      try {
+        const res = await apiFetch(`/cart/items/${id}`, { method: "PUT", body: JSON.stringify({ quantity: qty }) });
+        if (res.ok) await loadCart();
+        else {
+          const j = await res.json().catch(() => ({}));
+          showToast(j.detail || "Failed to update quantity", "error");
+          await loadCart();
+        }
+      } catch {
+        showToast("Network error while updating quantity", "error");
+      } finally {
+        setCartBusy(false);
+      }
     }
 
     async function removeItem(id) {
-      const res = await apiFetch(`/cart/items/${id}`, { method: "DELETE" });
-      if (res.ok) { showToast("Item removed", "success"); await loadCart(); }
-      else showToast("Failed to remove item", "error");
+      if (cartBusy) return;
+      setCartBusy(true);
+      try {
+        const res = await apiFetch(`/cart/items/${id}`, { method: "DELETE" });
+        if (res.ok) { showToast("Item removed", "success"); await loadCart(); }
+        else showToast("Failed to remove item", "error");
+      } catch {
+        showToast("Network error while removing item", "error");
+      } finally {
+        setCartBusy(false);
+      }
     }
 
     // Event delegation
     cartItemsEl.addEventListener("click", async (e) => {
+      if (cartBusy) return;
       if (e.target.closest("[data-plus]")) {
         const id = e.target.closest("[data-plus]").dataset.plus;
         const input = cartItemsEl.querySelector(`input[data-qty="${id}"]`);
@@ -268,21 +297,29 @@
 
     // Discount
     document.getElementById("apply-discount").addEventListener("click", async () => {
+      if (cartBusy) return;
       const code = document.getElementById("discount-code").value.trim();
       const msgEl = document.getElementById("discount-msg");
       if (!code) { msgEl.textContent = "Please enter a code."; msgEl.style.color = "var(--danger)"; return; }
-      const res = await apiFetch("/cart/apply-discount", { method: "POST", body: JSON.stringify({ code }) });
-      if (res.ok) {
-        const data = await res.json();
-        msgEl.textContent = `Discount applied. Saving ${fmt(data.discount_amount)}`;
-        msgEl.style.color = "var(--success)";
-        showToast("Discount applied!", "success");
-        await loadCart();
-      } else {
-        const j = await res.json().catch(() => ({}));
-        msgEl.textContent = j.detail || "Invalid code.";
-        msgEl.style.color = "var(--danger)";
-        showToast(j.detail || "Invalid discount code", "error");
+      setCartBusy(true);
+      try {
+        const res = await apiFetch("/cart/apply-discount", { method: "POST", body: JSON.stringify({ code }) });
+        if (res.ok) {
+          const data = await res.json();
+          msgEl.textContent = `Discount applied. Saving ${fmt(data.discount_amount)}`;
+          msgEl.style.color = "var(--success)";
+          showToast("Discount applied!", "success");
+          await loadCart();
+        } else {
+          const j = await res.json().catch(() => ({}));
+          msgEl.textContent = j.detail || "Invalid code.";
+          msgEl.style.color = "var(--danger)";
+          showToast(j.detail || "Invalid discount code", "error");
+        }
+      } catch {
+        showToast("Could not verify discount code", "error");
+      } finally {
+        setCartBusy(false);
       }
     });
 
