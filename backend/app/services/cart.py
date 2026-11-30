@@ -1,7 +1,7 @@
 import uuid
 from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 from typing import List, Optional
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.models.models import (
     CartItem,
     Order,
@@ -33,7 +33,12 @@ def _to_decimal(value) -> Decimal:
 
 
 def _get_cart_items(db: Session, user_id: int) -> List[CartItem]:
-    return list(db.query(CartItem).filter(CartItem.user_id == user_id).all())
+    return list(
+        db.query(CartItem)
+        .options(joinedload(CartItem.product))
+        .filter(CartItem.user_id == user_id)
+        .all()
+    )
 
 
 def _build_cart_response(db: Session, items: List[CartItem], discount_code: Optional[str] = None) -> dict:
