@@ -22,6 +22,11 @@ from app.schemas.schemas import (
     DeliveryVerificationResponse,
 )
 from app.models.models import User, Order, Payment, DeliveryReceipt
+from app.api.deps import has_staff_role as _has_staff_role, require_roles
+from app.api.v1.endpoints._payment_helpers import (
+    get_payable_user_order,
+    validate_order_amount as _validate_order_amount,
+)
 from app.api.v1.endpoints.auth import get_current_active_user
 from app.services.mpesa import mpesa_service
 from app.services.card_payment import card_payment_service
@@ -30,26 +35,7 @@ from app.services.payment import payment_service
 from app.core.middleware import sanitize_text
 
 router = APIRouter()
-
-
-def _status_val(status_obj) -> str:
-    return status_obj.value if hasattr(status_obj, "value") else str(status_obj)
-
-
-def _has_staff_role(user: User) -> bool:
-    roles = {r.name for r in user.roles}
-    return bool(roles & {"pharmacist", "admin"})
-
-
-def _validate_order_amount(order: Order, requested_amount: Optional[float]) -> float:
-    """Enforce server-side order.total_amount and reject price tampering."""
-    expected = round(float(order.total_amount), 2)
-    if requested_amount is not None and abs(round(float(requested_amount), 2) - expected) > 0.01:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Amount mismatch: expected {expected:.2f} {settings.DEFAULT_CURRENCY}",
-        )
-    return expected
+_require_staff = require_roles("pharmacist", "admin", detail="Staff authorization required")
 
 
 @router.post("/mpesa/initiate", response_model=MpesaPaymentResponse)
@@ -60,20 +46,7 @@ async def initiate_mpesa_payment(
     current_user: User = Depends(get_current_active_user),
 ):
     """Initiate M-Pesa STK Push payment using server-verified order total."""
-    order = db.query(Order).filter(
-        Order.id == request.order_id,
-        Order.user_id == current_user.id,
-    ).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-
-    order_status = _status_val(order.status)
-    if order_status not in ["AWAITING_PAYMENT", "PENDING_VERIFICATION"]:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot process payment for order in status: {order_status}",
-        )
-
+    order = get_payable_user_order(db, request.order_id, current_user.id)
     verified_amount = _validate_order_amount(order, request.amount)
     phone_number = sanitize_text(request.phone_number)
 
@@ -174,20 +147,7 @@ async def process_card_payment(
             status_code=503,
             detail="Card payment gateway is not configured for production. Use a hosted gateway token or M-Pesa.",
         )
-    order = db.query(Order).filter(
-        Order.id == request.order_id,
-        Order.user_id == current_user.id,
-    ).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-
-    order_status = _status_val(order.status)
-    if order_status not in ["AWAITING_PAYMENT", "PENDING_VERIFICATION"]:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot process payment for order in status: {order_status}",
-        )
-
+    order = get_payable_user_order(db, request.order_id, current_user.id)
     verified_amount = _validate_order_amount(order, request.amount)
     cardholder_name = sanitize_text(request.cardholder_name)
 
@@ -314,20 +274,7 @@ async def pay_with_saved_card(
     current_user: User = Depends(get_current_active_user),
 ):
     """Pay using a saved card with server-verified order total."""
-    order = db.query(Order).filter(
-        Order.id == order_id,
-        Order.user_id == current_user.id,
-    ).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-
-    order_status = _status_val(order.status)
-    if order_status not in ["AWAITING_PAYMENT", "PENDING_VERIFICATION"]:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot process payment for order in status: {order_status}",
-        )
-
+    order = get_payable_user_order(db, order_id, current_user.id)
     verified_amount = _validate_order_amount(order, amount)
 
     try:
@@ -354,20 +301,7 @@ def create_delivery_receipt(
     current_user: User = Depends(get_current_active_user),
 ):
     """Create a delivery receipt for payment after delivery using server-verified total."""
-    order = db.query(Order).filter(
-        Order.id == request.order_id,
-        Order.user_id == current_user.id,
-    ).first()
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-
-    order_status = _status_val(order.status)
-    if order_status not in ["AWAITING_PAYMENT", "PENDING_VERIFICATION"]:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot create receipt for order in status: {order_status}",
-        )
-
+    order = get_payable_user_order(db, request.order_id, current_user.id, action_label="create receipt for")
     verified_amount = _validate_order_amount(order, request.amount_due)
     delivery_address = sanitize_text(request.delivery_address)
     delivery_instructions = sanitize_text(request.delivery_instructions) if request.delivery_instructions else None
@@ -401,12 +335,6 @@ def create_delivery_receipt(
     except Exception:
         logger.exception("Delivery receipt creation failed for order_id=%s", request.order_id)
         raise HTTPException(status_code=500, detail="Failed to create delivery receipt.")
-
-
-def _require_staff(current_user: User = Depends(get_current_active_user)) -> User:
-    if not _has_staff_role(current_user):
-        raise HTTPException(status_code=403, detail="Staff authorization required")
-    return current_user
 
 
 @router.post("/delivery/verify", response_model=DeliveryVerificationResponse)

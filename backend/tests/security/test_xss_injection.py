@@ -28,7 +28,7 @@ def test_xss_in_sanitization_blocked(payload):
 def test_sql_injection_in_login_email(client):
     payload = {"email": "admin' OR '1'='1", "password": "x"}
     response = client.post("/api/v1/auth/login", json=payload)
-    assert response.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_422_UNPROCESSABLE_ENTITY)
+    assert response.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_422_UNPROCESSABLE_CONTENT)
 
 
 def test_oversized_input_rejected(client):
@@ -37,7 +37,7 @@ def test_oversized_input_rejected(client):
         "/api/v1/auth/register",
         json={"email": "big@example.com", "full_name": long_name, "password": "securepass123"},
     )
-    assert response.status_code in (status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_ENTITY)
+    assert response.status_code in (status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_CONTENT)
 
 
 def test_special_chars_in_email_sanitized(client):
@@ -45,4 +45,4 @@ def test_special_chars_in_email_sanitized(client):
         "/api/v1/auth/register",
         json={"email": 'test<script>@example.com', "full_name": "Test", "password": "securepass123"},
     )
-    assert response.status_code in (status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_ENTITY)
+    assert response.status_code in (status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_CONTENT)

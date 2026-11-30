@@ -1,11 +1,12 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.db.base import get_db
 from app.models.models import User, Inventory, Product
-from app.api.v1.endpoints.auth import get_current_active_user
+from app.api.deps import require_staff
 from app.services.audit import create_audit_log
+from app.services.inventory import get_low_stock_rows
 
 router = APIRouter()
 
@@ -16,11 +17,8 @@ class InventoryAdjustRequest(BaseModel):
 
 
 @router.get("/", response_model_exclude_none=True)
-def list_inventory(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    roles = [r.name for r in current_user.roles]
-    if "pharmacist" not in roles and "admin" not in roles:
-        raise HTTPException(status_code=403, detail="Unauthorized")
-    inv_items = db.query(Inventory).all()
+def list_inventory(db: Session = Depends(get_db), current_user: User = Depends(require_staff)):
+    inv_items = db.query(Inventory).options(joinedload(Inventory.product)).all()
     return [{
         "product_id": inv.product_id,
         "product_name": inv.product.name if inv.product else "Unknown",
@@ -31,29 +29,12 @@ def list_inventory(db: Session = Depends(get_db), current_user: User = Depends(g
 
 
 @router.get("/low-stock", response_model_exclude_none=True)
-def get_low_stock(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if "pharmacist" not in [r.name for r in current_user.roles] and "admin" not in [r.name for r in current_user.roles]:
-        raise HTTPException(status_code=403, detail="Unauthorized")
-    low_stock_items = db.query(Inventory).all()
-    return [
-        {
-            "product_id": inv.product_id,
-            "product_name": inv.product.name if inv.product else "Unknown",
-            "quantity_on_hand": inv.quantity_on_hand,
-            "reserved_quantity": inv.reserved_quantity,
-            "available": inv.quantity_on_hand - inv.reserved_quantity,
-            "reorder_level": inv.reorder_level,
-        }
-        for inv in low_stock_items
-        if inv.reorder_level > 0 and (inv.quantity_on_hand - inv.reserved_quantity) <= inv.reorder_level
-    ]
+def get_low_stock(db: Session = Depends(get_db), current_user: User = Depends(require_staff)):
+    return get_low_stock_rows(db)
 
 
 @router.get("/{product_id}", response_model_exclude_none=True)
-def get_inventory(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    roles = [r.name for r in current_user.roles]
-    if "pharmacist" not in roles and "admin" not in roles:
-        raise HTTPException(status_code=403, detail="Unauthorized")
+def get_inventory(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(require_staff)):
     inv = db.query(Inventory).filter(Inventory.product_id == product_id).first()
     if not inv:
         raise HTTPException(status_code=404, detail="Inventory not found")
@@ -73,13 +54,9 @@ def adjust_inventory(
     product_id: int,
     payload: InventoryAdjustRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_staff),
 ):
     """Adjust inventory quantity_on_hand and/or reorder_level (staff/admin only)."""
-    roles = {r.name for r in current_user.roles}
-    if "pharmacist" not in roles and "admin" not in roles:
-        raise HTTPException(status_code=403, detail="Unauthorized")
-
     inv = db.query(Inventory).filter(Inventory.product_id == product_id).first()
     if not inv:
         raise HTTPException(status_code=404, detail="Inventory not found")

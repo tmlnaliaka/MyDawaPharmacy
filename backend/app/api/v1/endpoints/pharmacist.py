@@ -1,16 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
-from app.models.models import OrderStatus, Prescription, OrderItem, Order, User, Role, VerificationStatus, AuditLog, Inventory
-from app.api.v1.endpoints.auth import get_current_user, get_current_active_user
+from app.models.models import OrderStatus, Prescription, OrderItem, Order, User, Role, VerificationStatus, AuditLog
+from app.api.deps import require_staff
 from app.services.audit import create_audit_log
+from app.services.inventory import get_low_stock_rows
 from app.db.base import get_db
 from app.schemas.schemas import OrderVerification
 
 router = APIRouter()
-
-
-def _get_user_roles(user: User) -> list[str]:
-    return [r.name for r in user.roles]
 
 
 def _status_value(status):
@@ -35,9 +32,7 @@ def list_pharmacists(db: Session = Depends(get_db)):
 
 
 @router.get("/pending-orders")
-def get_pending_orders(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if "pharmacist" not in _get_user_roles(current_user) and "admin" not in _get_user_roles(current_user):
-        raise HTTPException(status_code=403, detail="Unauthorized")
+def get_pending_orders(db: Session = Depends(get_db), current_user: User = Depends(require_staff)):
     orders = (
         db.query(Order)
         .options(joinedload(Order.user))
@@ -57,29 +52,12 @@ def get_pending_orders(db: Session = Depends(get_db), current_user: User = Depen
 
 
 @router.get("/inventory/low-stock")
-def get_low_stock(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if "pharmacist" not in _get_user_roles(current_user) and "admin" not in _get_user_roles(current_user):
-        raise HTTPException(status_code=403, detail="Unauthorized")
-    inv_items = db.query(Inventory).all()
-    low_stock = []
-    for inv in inv_items:
-        available = inv.quantity_on_hand - inv.reserved_quantity
-        if available <= inv.reorder_level and inv.reorder_level > 0:
-            low_stock.append({
-                "product_id": inv.product_id,
-                "product_name": inv.product.name if inv.product else "Unknown",
-                "quantity_on_hand": inv.quantity_on_hand,
-                "reserved_quantity": inv.reserved_quantity,
-                "available": available,
-                "reorder_level": inv.reorder_level,
-            })
-    return low_stock
+def get_low_stock(db: Session = Depends(get_db), current_user: User = Depends(require_staff)):
+    return get_low_stock_rows(db)
 
 
 @router.get("/order/{order_id}")
-def get_order_detail(order_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if "pharmacist" not in _get_user_roles(current_user) and "admin" not in _get_user_roles(current_user):
-        raise HTTPException(status_code=403, detail="Unauthorized")
+def get_order_detail(order_id: int, db: Session = Depends(get_db), current_user: User = Depends(require_staff)):
     order = (
         db.query(Order)
         .options(joinedload(Order.user), joinedload(Order.items).joinedload(OrderItem.product))
@@ -89,7 +67,7 @@ def get_order_detail(order_id: int, db: Session = Depends(get_db), current_user:
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     prescription = db.query(Prescription).filter(Prescription.order_id == order_id).first()
-    items = db.query(OrderItem).filter(OrderItem.order_id == order_id).all()
+    items = order.items
     return {
         "order": {
             "id": order.id,
@@ -116,9 +94,7 @@ def get_order_detail(order_id: int, db: Session = Depends(get_db), current_user:
 
 
 @router.post("/verify-order")
-def verify_order(verification: OrderVerification, db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if "pharmacist" not in _get_user_roles(current_user) and "admin" not in _get_user_roles(current_user):
-        raise HTTPException(status_code=403, detail="Unauthorized")
+def verify_order(verification: OrderVerification, db: Session = Depends(get_db), current_user: User = Depends(require_staff)):
     order = db.query(Order).filter(Order.id == verification.order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -159,10 +135,8 @@ def verify_order(verification: OrderVerification, db: Session = Depends(get_db),
 
 
 @router.get("/audit-logs")
-def get_audit_logs(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
-    if "pharmacist" not in _get_user_roles(current_user) and "admin" not in _get_user_roles(current_user):
-        raise HTTPException(status_code=403, detail="Unauthorized")
-    logs = db.query(AuditLog).order_by(AuditLog.timestamp.desc()).limit(100).all()
+def get_audit_logs(db: Session = Depends(get_db), current_user: User = Depends(require_staff)):
+    logs = db.query(AuditLog).options(joinedload(AuditLog.user)).order_by(AuditLog.timestamp.desc()).limit(100).all()
     return [{
         "id": l.id,
         "timestamp": l.timestamp.isoformat() if l.timestamp else None,
