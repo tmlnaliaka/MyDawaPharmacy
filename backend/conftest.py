@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from app.db.base import Base
 from app.models.models import User, Role, Product, Category, Inventory, CartItem, Order, OrderItem, Payment
 from app.main import app as fastapi_app
+from app.core.cache import catalog_cache
 from app.core.config import settings
 from app.api.v1.endpoints.auth import get_password_hash
 
@@ -39,6 +40,7 @@ fastapi_app.dependency_overrides[_orig_get_db] = override_get_db
 
 @pytest.fixture(autouse=True)
 def setup_test_db():
+    catalog_cache.clear()
     Base.metadata.create_all(bind=engine)
     db = TestingSessionLocal()
     try:
@@ -49,6 +51,7 @@ def setup_test_db():
     finally:
         db.close()
     yield
+    catalog_cache.clear()
     Base.metadata.drop_all(bind=engine)
 
 
