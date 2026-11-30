@@ -137,6 +137,52 @@
             <div id="hiv-tests-list"><p>Loading submissions...</p></div>
           </div>
         </div>
+
+        <!-- Delivery Receipts -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-receipt"></i></div>
+            <h3>Delivery Receipts</h3>
+          </div>
+          <div class="card-body">
+            <div id="receipts-list"><p>Loading receipts...</p></div>
+          </div>
+        </div>
+
+        <!-- Saved Cards -->
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-credit-card"></i></div>
+            <h3>Saved Payment Cards</h3>
+          </div>
+          <div class="card-body">
+            <div id="saved-cards-list"><p>Loading saved cards...</p></div>
+          </div>
+        </div>
+
+        <!-- Account Security & Privacy (Kenya DPA 2019) -->
+        <div class="dashboard-card dashboard-card--full">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
+            <h3>Account Security &amp; Privacy</h3>
+          </div>
+          <div class="card-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;">
+            <form id="change-password-form" style="display:flex;flex-direction:column;gap:12px;">
+              <h4 style="margin:0;font-size:15px;">Change Password</h4>
+              <input class="form-control" id="cur-pw" type="password" placeholder="Current password" required>
+              <input class="form-control" id="new-pw" type="password" placeholder="New password (min. 8 characters)" minlength="8" required>
+              <button type="submit" id="change-pw-btn" class="btn btn-primary">Update Password</button>
+            </form>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <h4 style="margin:0;font-size:15px;">Your Data Rights (Kenya DPA 2019)</h4>
+              <p style="margin:0;font-size:13px;color:var(--color-text-muted);">Export a copy of your personal profile, orders, consultations, and inquiries, or permanently anonymize and deactivate your account.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" id="export-data-btn" class="btn btn-ghost">Download My Data (JSON)</button>
+                <button type="button" id="delete-account-btn" class="btn btn-danger">Delete My Account</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -164,7 +210,7 @@
   <div id="toast-container"></div>
 
   <script type="module">
-    import { getToken, getUser, clearAuth, isAuth, apiFetch, updateCartBadge, showToast, escapeHtml } from "/js/api.js";
+    import { getToken, getUser, clearAuth, isAuth, apiFetch, updateCartBadge, showToast, escapeHtml, fmt, openInputModal } from "/js/api.js";
 
     // Redirect if not logged in
     if (!isAuth()) {
@@ -277,12 +323,153 @@
       }
     }
 
+    async function loadReceipts() {
+      const el = document.getElementById("receipts-list");
+      try {
+        const res = await apiFetch("/payments/delivery/my-receipts");
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const items = data.receipts || [];
+        if (!items.length) {
+          el.innerHTML = "<p>No cash-on-delivery receipts yet.</p>";
+          return;
+        }
+        el.innerHTML = items.slice(0, 5).map(r => `
+          <div class="order-item">
+            <div class="order-info">
+              <strong>${escapeHtml(r.receipt_number)}</strong>
+              <span class="order-status order-status--${r.is_paid ? "approved" : "pending"}">${r.is_paid ? "Paid" : "Pending"}</span>
+            </div>
+            <div class="order-details">
+              <span>Code: <code>${escapeHtml(r.verification_code || "N/A")}</code></span>
+              <span>${fmt(r.amount_due || 0)}</span>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        el.innerHTML = "<p>Could not load delivery receipts.</p>";
+      }
+    }
+
+    async function loadSavedCards() {
+      const el = document.getElementById("saved-cards-list");
+      try {
+        const res = await apiFetch("/payments/card/saved");
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const cards = data.cards || [];
+        if (!cards.length) {
+          el.innerHTML = "<p>No saved payment cards.</p>";
+          return;
+        }
+        el.innerHTML = cards.map(c => `
+          <div class="order-item">
+            <div class="order-info">
+              <strong>${escapeHtml((c.card_brand || "Card").toUpperCase())} •••• ${escapeHtml(c.card_last_four || "")}</strong>
+              <button type="button" class="btn btn-sm btn-ghost remove-card-btn" data-card-id="${c.id}">Remove</button>
+            </div>
+            <div class="order-details">
+              <span>Exp ${escapeHtml(c.expiry_month)}/${escapeHtml(c.expiry_year)}</span>
+              <span>${c.is_default ? "Default" : ""}</span>
+            </div>
+          </div>
+        `).join("");
+        el.querySelectorAll(".remove-card-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+              const del = await apiFetch(`/payments/card/saved/${btn.dataset.cardId}`, { method: "DELETE" });
+              if (!del.ok) throw new Error();
+              showToast("Saved card removed", "success");
+              loadSavedCards();
+            } catch {
+              showToast("Could not remove card", "error");
+              btn.disabled = false;
+            }
+          });
+        });
+      } catch {
+        el.innerHTML = "<p>Could not load saved cards.</p>";
+      }
+    }
+
+    document.getElementById("change-password-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("change-pw-btn");
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+      try {
+        const res = await apiFetch("/auth/change-password", {
+          method: "POST",
+          body: JSON.stringify({
+            current_password: document.getElementById("cur-pw").value,
+            new_password: document.getElementById("new-pw").value,
+          }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.detail || "Password update failed");
+        showToast("Password updated. Please sign in again.", "success");
+        clearAuth();
+        setTimeout(() => { location.href = "login.html"; }, 700);
+      } catch (err) {
+        showToast(err.message || "Could not update password", "error");
+        btn.disabled = false;
+        btn.textContent = "Update Password";
+      }
+    });
+
+    document.getElementById("export-data-btn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const res = await apiFetch("/auth/me/export");
+        if (!res.ok) throw new Error("Export failed");
+        const data = await res.json();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "pharmforyou-my-data.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("Personal data export downloaded", "success");
+      } catch {
+        showToast("Could not export your data", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("delete-account-btn").addEventListener("click", async () => {
+      const confirmation = await openInputModal({
+        title: "Delete My Account",
+        label: "Type DELETE to permanently anonymize and deactivate your account.",
+        placeholder: "DELETE",
+        required: true,
+        submitText: "Confirm Deletion",
+      });
+      if (confirmation !== "DELETE") {
+        if (confirmation !== null) showToast("Deletion cancelled (must type DELETE exactly)", "info");
+        return;
+      }
+      try {
+        const res = await apiFetch("/auth/me", { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        showToast("Account anonymized and deactivated", "success");
+        clearAuth();
+        setTimeout(() => { location.href = "index.html"; }, 600);
+      } catch {
+        showToast("Could not delete account", "error");
+      }
+    });
+
     // Initialize
     loadUserInfo();
     updateCartBadge();
     loadOrders();
     loadConsultations();
     loadHivTests();
+    loadReceipts();
+    loadSavedCards();
     document.getElementById("footer-year").textContent = new Date().getFullYear();
   </script>
 
