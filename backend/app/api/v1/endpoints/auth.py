@@ -250,3 +250,91 @@ def logout(token: str = Depends(oauth2_scheme)):
     if payload and payload.get("jti"):
         REVOKED_JTIS.add(payload["jti"])
     return {"message": "Logged out"}
+
+
+@router.post("/refresh", response_model=Token)
+def refresh_token(
+    token: str = Depends(oauth2_scheme),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Rotate access token: revoke previous JTI and issue a fresh token."""
+    payload = decode_access_token(token)
+    if payload and payload.get("jti"):
+        REVOKED_JTIS.add(payload["jti"])
+    new_token = create_access_token(data={"sub": str(current_user.id)})
+    return {"access_token": new_token, "token_type": "bearer"}
+
+
+from pydantic import BaseModel, EmailStr, Field
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(..., min_length=1)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str = Field(..., min_length=10)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+@router.post("/change-password")
+def change_password(
+    req: ChangePasswordRequest,
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Change password for authenticated user and revoke current session token."""
+    if not verify_password(req.current_password, current_user.hashed_password):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    current_user.hashed_password = get_password_hash(req.new_password)
+    payload = decode_access_token(token)
+    if payload and payload.get("jti"):
+        REVOKED_JTIS.add(payload["jti"])
+    create_audit_log(db, current_user.id, "PASSWORD_CHANGED", "users", current_user.id, None, None)
+    db.commit()
+    return {"message": "Password updated successfully. Please sign in again."}
+
+
+@router.post("/password-reset/request")
+def request_password_reset(req: PasswordResetRequest, db: Session = Depends(get_db)):
+    """Initiate a time-limited single-use password reset without leaking email existence."""
+    normalized_email = req.email.strip().lower()
+    user = db.query(User).filter(User.email == normalized_email, User.is_active == True).first()
+    resp = {"message": "If an account exists for that email, a password reset link has been issued."}
+    if user:
+        reset_token = create_access_token(
+            data={"sub": str(user.id), "purpose": "password_reset"},
+            expires_delta=timedelta(minutes=15),
+        )
+        if settings.ENVIRONMENT.lower() != "production":
+            resp["reset_token"] = reset_token
+    return resp
+
+
+@router.post("/password-reset/confirm")
+def confirm_password_reset(req: PasswordResetConfirm, db: Session = Depends(get_db)):
+    """Verify single-use signed reset token and update password."""
+    payload = decode_access_token(req.token)
+    if not payload or payload.get("purpose") != "password_reset":
+        raise HTTPException(status_code=400, detail="Invalid or expired password reset token")
+    try:
+        user_id = int(payload.get("sub"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid password reset token")
+
+    user = db.query(User).filter(User.id == user_id, User.is_active == True).first()
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid password reset token")
+
+    user.hashed_password = get_password_hash(req.new_password)
+    if payload.get("jti"):
+        REVOKED_JTIS.add(payload["jti"])
+    create_audit_log(db, user.id, "PASSWORD_RESET", "users", user.id, None, None)
+    db.commit()
+    return {"message": "Password has been reset successfully."}
