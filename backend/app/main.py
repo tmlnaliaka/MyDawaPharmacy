@@ -152,10 +152,14 @@ def _resolve_frontend_file(path: str) -> Path | None:
     return candidate
 
 
+_CACHEABLE_STATIC_EXTS = {".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff2"}
+
+
 def _serve_static(path: str):
     file = _resolve_frontend_file(path)
     if file:
-        return FileResponse(file)
+        headers = {"Cache-Control": "public, max-age=300"} if file.suffix.lower() in _CACHEABLE_STATIC_EXTS else None
+        return FileResponse(file, headers=headers)
     return None
 
 
