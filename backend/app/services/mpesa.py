@@ -201,28 +201,34 @@ class MpesaService:
             
             if not mpesa_transaction:
                 return False
-            
+
+            payment = mpesa_transaction.payment
+            # Idempotency guard: ignore duplicate webhook deliveries to prevent double stock deduction
+            if mpesa_transaction.callback_received or (
+                payment and (payment.webhook_received or payment.status in (PaymentStatus.SUCCESS, PaymentStatus.FAILED))
+            ):
+                return True
+
             # Update transaction record
             mpesa_transaction.callback_received = True
             mpesa_transaction.callback_timestamp = datetime.now()
             mpesa_transaction.response_code = str(result_code)
             mpesa_transaction.response_description = result_desc
             mpesa_transaction.callback_metadata = stk_callback
-            
-            # Update payment status
-            payment = mpesa_transaction.payment
-            if result_code == "0":  # Success
+
+            # Update payment status (Daraja sends integer 0 or string "0" on success)
+            if str(result_code) == "0":  # Success
                 payment.status = PaymentStatus.SUCCESS
                 payment.completed_at = datetime.now()
                 payment.webhook_received = True
-                
+
                 # Update order status
                 order = payment.order
                 if order:
-                    order.status = "PAID_AWAITING_DISPATCH"
-                    
+                    from app.models.models import Inventory, OrderStatus
+                    order.status = OrderStatus.PAID_AWAITING_DISPATCH
+
                     # Update inventory
-                    from app.models.models import Inventory
                     for item in order.items:
                         inv = db.query(Inventory).filter(
                             Inventory.product_id == item.product_id
