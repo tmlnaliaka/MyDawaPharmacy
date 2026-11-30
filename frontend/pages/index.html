@@ -750,10 +750,14 @@
       const panel = document.getElementById("chatPanel");
       panel.classList.toggle("open");
     };
+    let chatSending = false;
     window.sendChatMsg = async function() {
+      if (chatSending) return;
       const input = document.getElementById("chatInput");
       const msg = input.value.trim();
       if (!msg) return;
+      chatSending = true;
+      input.disabled = true;
       const container = document.getElementById("chatMessages");
       const userMsg = document.createElement("div");
       userMsg.className = "chat-msg chat-msg--user";
@@ -771,19 +775,28 @@
           headers,
           body: JSON.stringify({ message: msg }),
         });
-        const data = res.ok ? await res.json() : null;
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Could not send inquiry");
+        }
+        const data = await res.json();
         const agentMsg = document.createElement("div");
         agentMsg.className = "chat-msg chat-msg--agent";
         agentMsg.innerHTML = `<div class="chat-msg-content"><strong>Support</strong><br>${escapeHtml(data?.message || "Inquiry logged (#" + (data?.id || "") + "). A pharmacist will review and follow up.")}</div><div class="chat-msg-time">Just now</div>`;
         container.appendChild(agentMsg);
         container.scrollTop = container.scrollHeight;
-      } catch {
-        showToast("Could not send inquiry. Please try again.", "error");
+      } catch (err) {
+        showToast(err?.message || "Could not send inquiry. Please try again.", "error");
+      } finally {
+        chatSending = false;
+        input.disabled = false;
+        input.focus();
       }
     };
 
     // ── Enhanced Search ──
     let searchTimeout = null;
+    let searchAbort = null;
     function saveRecentSearch(term) {
       let recent = JSON.parse(localStorage.getItem("pfy_recent_searches") || "[]");
       recent = recent.filter(s => s.toLowerCase() !== term.toLowerCase());
@@ -820,13 +833,18 @@
           idle.style.display = "none"; pane.style.display = "block";
           list.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--text-muted)"><i class="fas fa-spinner fa-spin"></i> Searching...</div>';
           try {
-            const res = await apiFetch("/products/?limit=10&search=" + encodeURIComponent(query));
+            if (searchAbort) searchAbort.abort();
+            searchAbort = new AbortController();
+            const res = await apiFetch("/products/?limit=10&search=" + encodeURIComponent(query), { signal: searchAbort.signal });
             if (!res.ok) throw new Error("Failed");
             const products = await res.json();
             if (!products.length) { list.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--text-muted)">No products found</div>'; return; }
             list.innerHTML = products.map(p => `<div class="sr-product-item" onclick="location.href='catalog.html?search=${encodeURIComponent(p.name)}'"><div class="sr-product-icon"><i class="fas fa-pills"></i></div><div class="sr-product-info"><div class="sr-product-name">${escapeHtml(p.name)}</div><div class="sr-product-price">${fmt(p.price)}</div></div><span class="badge ${p.is_prescription_required ? 'badge-rx' : 'badge-otc'} sr-product-badge">${p.is_prescription_required ? 'Rx' : 'OTC'}</span></div>`).join("");
             saveRecentSearch(query);
-          } catch { list.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--text-muted)">Search unavailable</div>'; }
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            list.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--text-muted)">Search unavailable</div>';
+          }
         }, 250);
       });
       input.addEventListener("focus", () => panel.classList.add("open"));
