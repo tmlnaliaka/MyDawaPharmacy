@@ -44,6 +44,10 @@ export async function apiFetch(path, options = {}) {
     signal = controller.signal;
     timer = setTimeout(() => controller.abort(), options.timeoutMs || 15000);
   }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    showToast("You appear to be offline. Check your internet connection.", "error");
+    throw new Error("Offline: no internet connection");
+  }
   try {
     const res = await fetch(API_BASE + path, { ...options, headers, signal });
     if (res.status === 401 && !location.pathname.includes("login")) {
@@ -51,6 +55,11 @@ export async function apiFetch(path, options = {}) {
       location.href = "/pages/login.html";
     }
     return res;
+  } catch (err) {
+    if (err && err.name === "AbortError" && !options.signal) {
+      showToast("Request timed out. Please try again.", "error");
+    }
+    throw err;
   } finally {
     if (timer) clearTimeout(timer);
   }
