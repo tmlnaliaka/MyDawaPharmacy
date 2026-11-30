@@ -38,9 +38,13 @@ def sanitize_text(value: str) -> str:
     return cleaned
 
 
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
-        request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+        incoming_id = request.headers.get("X-Request-ID", "")
+        request_id = incoming_id if _REQUEST_ID_RE.match(incoming_id) else uuid.uuid4().hex
         request.state.request_id = request_id
         start = time.perf_counter()
 
@@ -72,7 +76,18 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 
-SANITIZABLE_FIELDS = {"name", "notes", "description", "search"}
+SANITIZABLE_FIELDS = {
+    "name",
+    "full_name",
+    "notes",
+    "description",
+    "search",
+    "message",
+    "subject",
+    "shipping_address",
+    "symptoms",
+    "reason",
+}
 
 
 class InputSanitizationMiddleware(BaseHTTPMiddleware):

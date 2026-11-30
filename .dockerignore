@@ -1,0 +1,29 @@
+# Secrets & local state
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+
+# Virtual environments & caches
+venv/
+backend/venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# VCS & editor/IDE metadata
+.git/
+.github/
+.cursor/
+.kilo/
+.qodo/
+TrackRoad/
+*.log

@@ -89,8 +89,9 @@ async def initiate_mpesa_payment(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Payment initiation failed: {str(e)}")
+    except Exception:
+        logger.exception("M-Pesa payment initiation failed for order_id=%s", request.order_id)
+        raise HTTPException(status_code=500, detail="Payment initiation failed. Please try again.")
 
 
 @router.post("/mpesa/callback")
@@ -155,8 +156,9 @@ def check_mpesa_status(
         )
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Payment endpoint unexpected error")
+        raise HTTPException(status_code=500, detail="Internal payment processing error.")
 
 
 @router.post("/card/process", response_model=CardPaymentResponse)
@@ -207,8 +209,9 @@ async def process_card_payment(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Card payment failed: {str(e)}")
+    except Exception:
+        logger.exception("Card payment processing failed for order_id=%s", request.order_id)
+        raise HTTPException(status_code=500, detail="Card payment processing failed. Please try again.")
 
 
 @router.post("/card/detect")
@@ -216,8 +219,9 @@ def detect_card_info(card_number: str):
     """Detect card brand and validate card number."""
     try:
         return card_payment_service.detect_card_info(card_number)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Payment endpoint unexpected error")
+        raise HTTPException(status_code=500, detail="Internal payment processing error.")
 
 
 @router.post("/card/save", response_model=SavedCardResponse)
@@ -255,8 +259,9 @@ def save_card(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to save card: {str(e)}")
+    except Exception:
+        logger.exception("Failed to save card for user_id=%s", current_user.id)
+        raise HTTPException(status_code=500, detail="Failed to save card. Please try again.")
 
 
 @router.get("/card/saved")
@@ -268,8 +273,9 @@ def get_saved_cards(
     try:
         cards = card_payment_service.get_user_saved_cards(current_user.id, db)
         return {"cards": cards}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Payment endpoint unexpected error")
+        raise HTTPException(status_code=500, detail="Internal payment processing error.")
 
 
 @router.delete("/card/saved/{card_id}")
@@ -336,8 +342,9 @@ async def pay_with_saved_card(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Payment failed: {str(e)}")
+    except Exception:
+        logger.exception("Saved card payment failed for order_id=%s", order_id)
+        raise HTTPException(status_code=500, detail="Payment processing failed. Please try again.")
 
 
 @router.post("/delivery/receipt", response_model=DeliveryReceiptResponse)
@@ -391,8 +398,9 @@ def create_delivery_receipt(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to create receipt: {str(e)}")
+    except Exception:
+        logger.exception("Delivery receipt creation failed for order_id=%s", request.order_id)
+        raise HTTPException(status_code=500, detail="Failed to create delivery receipt.")
 
 
 def _require_staff(current_user: User = Depends(get_current_active_user)) -> User:
@@ -422,8 +430,9 @@ def verify_delivery_receipt(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Verification failed: {str(e)}")
+    except Exception:
+        logger.exception("Delivery receipt verification failed for receipt=%s", receipt_number)
+        raise HTTPException(status_code=500, detail="Delivery receipt verification failed.")
 
 
 @router.get("/delivery/receipt/{receipt_number}")
@@ -481,8 +490,9 @@ def mark_delivery_as_paid(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Payment endpoint unexpected error")
+        raise HTTPException(status_code=500, detail="Internal payment processing error.")
 
 
 @router.get("/payment/{payment_id}")
@@ -542,8 +552,9 @@ async def retry_payment(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Payment endpoint unexpected error")
+        raise HTTPException(status_code=500, detail="Internal payment processing error.")
 
 
 @router.post("/payment/{payment_id}/cancel")
@@ -570,8 +581,9 @@ def cancel_payment(
         raise HTTPException(status_code=400, detail=str(e))
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Payment endpoint unexpected error")
+        raise HTTPException(status_code=500, detail="Internal payment processing error.")
 
 
 @router.get("/methods")

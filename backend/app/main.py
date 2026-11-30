@@ -63,8 +63,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
     allow_credentials=_cors_allow_credentials,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Mpesa-Callback-Secret"],
 )
 
 Instrumentator().instrument(app)
@@ -132,17 +132,6 @@ def _serve_static(path: str):
     if file:
         return FileResponse(file)
     return None
-
-
-@app.get("/favicon.ico", include_in_schema=False)
-async def favicon():
-    svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-        '<rect width="32" height="32" rx="6" fill="#0f766e"/>'
-        '<path d="M14 8h4v6h6v4h-6v6h-4v-6H8v-4h6z" fill="#ffffff"/>'
-        '</svg>'
-    )
-    return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/", include_in_schema=False)
