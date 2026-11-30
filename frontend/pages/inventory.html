@@ -43,7 +43,10 @@
       <section class="dashboard-content">
         <div class="card summary-bar">
           <h3 style="font-size:var(--text-base)">Stock Overview</h3>
-          <span id="low-stock-count" class="badge badge-low">Loading...</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span id="low-stock-count" class="badge badge-low">Loading...</span>
+            <button type="button" id="add-product-btn" class="btn btn-primary btn-sm">Add Product</button>
+          </div>
         </div>
 
         <div class="card">
@@ -56,6 +59,7 @@
                   <th style="text-align:center">Reserved</th>
                   <th style="text-align:center">Reorder Level</th>
                   <th style="text-align:center">Status</th>
+                  <th style="text-align:right">Actions</th>
                 </tr>
               </thead>
               <tbody id="inventory-body"></tbody>
@@ -75,7 +79,7 @@
   <div id="toast-container"></div>
 
   <script type="module">
-    import { getUser, clearAuth, isAuth, apiFetch, escapeHtml } from "/js/api.js";
+    import { getUser, clearAuth, isAuth, apiFetch, escapeHtml, showToast, openInputModal } from "/js/api.js";
 
     const inventoryBody = document.getElementById("inventory-body");
     const authRequired = document.getElementById("auth-required");
@@ -119,13 +123,103 @@
               <td style="text-align:center">
                 ${isLow ? '<span class="badge badge-low">Low Stock</span>' : '<span class="badge badge-ok">In Stock</span>'}
               </td>
+              <td style="text-align:right">
+                <button type="button" class="btn btn-sm btn-ghost adjust-stock-btn" data-pid="${i.product_id}" data-qty="${i.quantity_on_hand}" data-name="${escapeHtml(i.product_name)}">Adjust Stock</button>
+              </td>
             </tr>
           `;
         }).join("");
       } catch {
-        inventoryBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--color-danger);padding:24px">Could not load inventory.</td></tr>`;
+        inventoryBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--color-danger);padding:24px">Could not load inventory.</td></tr>`;
       }
     }
+
+    inventoryBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".adjust-stock-btn");
+      if (!btn || btn.disabled) return;
+      const val = await openInputModal({
+        title: `Adjust Stock: ${btn.dataset.name}`,
+        label: `New quantity on hand (currently ${btn.dataset.qty})`,
+        placeholder: btn.dataset.qty,
+        required: true,
+        submitText: "Save Stock",
+      });
+      if (val === null) return;
+      const qty = Number(val);
+      if (!Number.isInteger(qty) || qty < 0) {
+        showToast("Enter a valid non-negative integer", "error");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const res = await apiFetch(`/inventory/${btn.dataset.pid}`, {
+          method: "PATCH",
+          body: JSON.stringify({ quantity_on_hand: qty }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.detail || "Could not update stock");
+        showToast("Stock updated", "success");
+        await loadInventory();
+      } catch (err) {
+        showToast(err.message || "Could not update stock", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("add-product-btn").addEventListener("click", () => {
+      const overlay = document.createElement("div");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;";
+      overlay.innerHTML = `
+        <div style="background:var(--color-surface,#fff);border:1px solid var(--color-border,#e2e8f0);border-radius:12px;max-width:460px;width:100%;padding:24px;">
+          <h3 style="margin:0 0 16px;font-size:18px;">Add New Product</h3>
+          <form id="new-prod-form" style="display:flex;flex-direction:column;gap:10px;">
+            <input class="form-control" id="np-name" placeholder="Product name" required>
+            <input class="form-control" id="np-sku" placeholder="SKU (e.g. MED-009)" required>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input class="form-control" id="np-price" type="number" step="0.01" min="0.01" placeholder="Price (KES)" required>
+              <input class="form-control" id="np-stock" type="number" min="0" value="20" placeholder="Initial stock" required>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;">
+              <input type="checkbox" id="np-rx"> Prescription required (Rx)
+            </label>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+              <button type="button" id="np-cancel" class="btn btn-ghost">Cancel</button>
+              <button type="submit" id="np-submit" class="btn btn-primary">Create Product</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.querySelector("#np-cancel").onclick = () => overlay.remove();
+      overlay.querySelector("#new-prod-form").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const btn = overlay.querySelector("#np-submit");
+        btn.disabled = true; btn.textContent = "Creating...";
+        try {
+          const res = await apiFetch("/products/", {
+            method: "POST",
+            body: JSON.stringify({
+              name: overlay.querySelector("#np-name").value.trim(),
+              sku: overlay.querySelector("#np-sku").value.trim(),
+              price: Number(overlay.querySelector("#np-price").value),
+              initial_stock: Number(overlay.querySelector("#np-stock").value),
+              is_prescription_required: overlay.querySelector("#np-rx").checked,
+            }),
+          });
+          const j = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(j.detail || "Could not create product");
+          showToast("Product created", "success");
+          overlay.remove();
+          await loadInventory();
+        } catch (err) {
+          showToast(err.message || "Could not create product", "error");
+          btn.disabled = false; btn.textContent = "Create Product";
+        }
+      };
+    });
 
     renderUser();
     loadInventory();
