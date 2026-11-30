@@ -1,14 +1,49 @@
 from typing import List, Literal, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
-from sqlalchemy import or_
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
+from sqlalchemy import asc, desc, or_
 from sqlalchemy.orm import Session, joinedload
 
+from app.api.v1.endpoints.auth import get_current_active_user
+from app.core.middleware import sanitize_text
 from app.db.base import get_db
 from app.schemas.schemas import Category as CategorySchema
-from app.models.models import Product, Category, Inventory
+from app.models.models import Product, Category, Inventory, User
+from app.services.audit import create_audit_log
 
 router = APIRouter()
+
+
+def _require_staff(current_user: User = Depends(get_current_active_user)) -> User:
+    roles = {r.name for r in current_user.roles}
+    if "pharmacist" not in roles and "admin" not in roles:
+        raise HTTPException(status_code=403, detail="Staff authorization required")
+    return current_user
+
+
+class ProductCreateRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    price: float = Field(..., gt=0)
+    sku: str = Field(..., min_length=2, max_length=100)
+    category_id: Optional[int] = None
+    is_prescription_required: bool = False
+    dosage_form: Optional[str] = Field(default=None, max_length=100)
+    strength: Optional[str] = Field(default=None, max_length=100)
+    initial_stock: int = Field(default=0, ge=0)
+    reorder_level: int = Field(default=10, ge=0)
+
+
+class ProductUpdateRequest(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    price: Optional[float] = Field(default=None, gt=0)
+    sku: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    category_id: Optional[int] = None
+    is_prescription_required: Optional[bool] = None
+    dosage_form: Optional[str] = Field(default=None, max_length=100)
+    strength: Optional[str] = Field(default=None, max_length=100)
+    is_active: Optional[bool] = None
 
 
 class QuizRequest(BaseModel):
@@ -146,9 +181,11 @@ def list_products(
     limit: int = Query(default=100, ge=1, le=200),
     category: Optional[str] = None,
     search: Optional[str] = None,
+    sort_by: Literal["name", "price", "created_at"] = "name",
+    sort_order: Literal["asc", "desc"] = "asc",
     db: Session = Depends(get_db),
 ):
-    """Public product catalog listing with optional category and text search."""
+    """Public product catalog listing with optional category, text search, and sorting."""
     q = db.query(Product).outerjoin(Inventory).outerjoin(Category).options(
         joinedload(Product.inventory),
         joinedload(Product.category),
@@ -163,8 +200,112 @@ def list_products(
                 Product.description.ilike(f"%{search}%"),
             )
         )
+    sort_col = {
+        "name": Product.name,
+        "price": Product.price,
+        "created_at": Product.created_at,
+    }[sort_by]
+    q = q.order_by(desc(sort_col) if sort_order == "desc" else asc(sort_col), Product.id.asc())
     items = q.offset(skip).limit(limit).all()
     return [_product_payload(p) for p in items]
+
+
+@router.post("/", status_code=status.HTTP_201_CREATED)
+def create_product(
+    payload: ProductCreateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_require_staff),
+):
+    """Create a product and its initial inventory record atomically (staff/admin only)."""
+    clean_sku = sanitize_text(payload.sku).strip()
+    if db.query(Product).filter(Product.sku == clean_sku).first():
+        raise HTTPException(status_code=409, detail=f"SKU '{clean_sku}' already exists")
+
+    product = Product(
+        name=sanitize_text(payload.name).strip(),
+        description=sanitize_text(payload.description).strip() if payload.description else None,
+        price=payload.price,
+        sku=clean_sku,
+        category_id=payload.category_id,
+        is_prescription_required=payload.is_prescription_required,
+        dosage_form=sanitize_text(payload.dosage_form).strip() if payload.dosage_form else None,
+        strength=sanitize_text(payload.strength).strip() if payload.strength else None,
+        is_active=True,
+    )
+    db.add(product)
+    db.flush()
+
+    inv = Inventory(
+        product_id=product.id,
+        quantity_on_hand=payload.initial_stock,
+        reserved_quantity=0,
+        reorder_level=payload.reorder_level,
+    )
+    db.add(inv)
+    create_audit_log(db, current_user.id, "PRODUCT_CREATED", "products", product.id, None, {"sku": clean_sku, "price": payload.price})
+    db.commit()
+    db.refresh(product)
+    return _product_payload(product)
+
+
+@router.put("/{product_id}")
+def update_product(
+    product_id: int,
+    payload: ProductUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_require_staff),
+):
+    """Update product fields (staff/admin only)."""
+    product = db.query(Product).options(
+        joinedload(Product.inventory),
+        joinedload(Product.category),
+    ).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    if payload.sku is not None:
+        clean_sku = sanitize_text(payload.sku).strip()
+        dup = db.query(Product).filter(Product.sku == clean_sku, Product.id != product_id).first()
+        if dup:
+            raise HTTPException(status_code=409, detail=f"SKU '{clean_sku}' already exists")
+        product.sku = clean_sku
+    if payload.name is not None:
+        product.name = sanitize_text(payload.name).strip()
+    if payload.description is not None:
+        product.description = sanitize_text(payload.description).strip()
+    if payload.price is not None:
+        product.price = payload.price
+    if payload.category_id is not None:
+        product.category_id = payload.category_id
+    if payload.is_prescription_required is not None:
+        product.is_prescription_required = payload.is_prescription_required
+    if payload.dosage_form is not None:
+        product.dosage_form = sanitize_text(payload.dosage_form).strip()
+    if payload.strength is not None:
+        product.strength = sanitize_text(payload.strength).strip()
+    if payload.is_active is not None:
+        product.is_active = payload.is_active
+
+    create_audit_log(db, current_user.id, "PRODUCT_UPDATED", "products", product.id, None, payload.model_dump(exclude_none=True))
+    db.commit()
+    db.refresh(product)
+    return _product_payload(product)
+
+
+@router.delete("/{product_id}")
+def delete_product(
+    product_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_require_staff),
+):
+    """Soft-delete product (is_active=False) so historical order items remain intact."""
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    product.is_active = False
+    create_audit_log(db, current_user.id, "PRODUCT_DEACTIVATED", "products", product.id, None, {"is_active": False})
+    db.commit()
+    return {"message": "Product deactivated", "id": product.id}
 
 
 @router.get("/prescription-required")
