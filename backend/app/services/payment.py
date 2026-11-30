@@ -1,9 +1,13 @@
 import asyncio
+import logging
 import uuid
 from datetime import datetime, timedelta
 from typing import Dict, Optional, List
 from sqlalchemy.orm import Session
 from app.core.config import settings
+from app.core.http_client import request_with_retry
+
+logger = logging.getLogger("pharmforyou.payments.service")
 from app.models.models import (
     Payment,
     Order,
@@ -139,28 +143,27 @@ class PaymentWebhookService:
             return True
         
         try:
-            import httpx
-            
             webhook_payload = {
                 "event": event_type,
                 "payment_id": payment_id,
                 "timestamp": datetime.now().isoformat(),
                 "data": payload
             }
-            
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.post(
-                    webhook_url,
-                    json=webhook_payload,
-                    headers={"Content-Type": "application/json"}
-                )
-                response.raise_for_status()
-                
-                return True
-                
+
+            response = await request_with_retry(
+                "POST",
+                webhook_url,
+                timeout=self.timeout,
+                max_attempts=3,
+                base_delay=0.25,
+                json=webhook_payload,
+                headers={"Content-Type": "application/json"},
+            )
+            response.raise_for_status()
+            return True
+
         except Exception as e:
-            # Log webhook failure but don't fail the payment
-            print(f"Webhook delivery failed: {str(e)}")
+            logger.warning("Webhook delivery failed for payment_id=%s event=%s: %s", payment_id, event_type, e)
             return False
     
     def verify_webhook_signature(
@@ -340,8 +343,8 @@ class PaymentService:
             )
             db.add(audit_log)
             db.commit()
-        except Exception as e:
-            print(f"Failed to log payment action: {str(e)}")
+        except Exception:
+            logger.exception("Failed to log payment action for payment_id=%s action=%s", payment_id, action)
     
     async def check_pending_payments(self, db: Session) -> Dict:
         """Check and update status of pending payments"""
