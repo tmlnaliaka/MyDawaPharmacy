@@ -10,7 +10,7 @@ from app.models.models import User, Order, Prescription, Role, AuditLog
 from app.core.security import create_access_token
 from app.core.config import settings
 from app.core.upload_security import validate_upload_magic_bytes
-from app.api.v1.endpoints.auth import get_current_user
+from app.api.v1.endpoints.auth import get_current_active_user
 
 router = APIRouter()
 
@@ -50,7 +50,7 @@ async def upload_prescription(
     order_id: Optional[int] = Form(default=None),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_active_user),
 ):
     if order_id is not None:
         order = db.query(Order).filter(Order.id == order_id, Order.user_id == current_user.id).first()
