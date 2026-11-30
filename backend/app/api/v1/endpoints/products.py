@@ -1,10 +1,11 @@
 from typing import List, Literal, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import asc, desc, or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.api.v1.endpoints.auth import get_current_active_user
+from app.api.deps import require_roles
+from app.core.cache import catalog_cache
 from app.core.middleware import sanitize_text
 from app.db.base import get_db
 from app.schemas.schemas import Category as CategorySchema
@@ -12,13 +13,7 @@ from app.models.models import Product, Category, Inventory, User
 from app.services.audit import create_audit_log
 
 router = APIRouter()
-
-
-def _require_staff(current_user: User = Depends(get_current_active_user)) -> User:
-    roles = {r.name for r in current_user.roles}
-    if "pharmacist" not in roles and "admin" not in roles:
-        raise HTTPException(status_code=403, detail="Staff authorization required")
-    return current_user
+_require_staff = require_roles("pharmacist", "admin", detail="Staff authorization required")
 
 
 class ProductCreateRequest(BaseModel):
@@ -309,27 +304,41 @@ def delete_product(
 
 
 @router.get("/prescription-required")
-def list_prescription_products(db: Session = Depends(get_db)):
+def list_prescription_products(
+    limit: int = Query(default=100, ge=1, le=200),
+    db: Session = Depends(get_db),
+):
     q = db.query(Product).outerjoin(Inventory).outerjoin(Category).options(
         joinedload(Product.inventory),
         joinedload(Product.category),
-    ).filter(Product.is_prescription_required == True, Product.is_active == True)
+    ).filter(Product.is_prescription_required == True, Product.is_active == True).limit(limit)
     return [_product_payload(p) for p in q.all()]
 
 
 @router.get("/otc")
-def list_otc_products(db: Session = Depends(get_db)):
+def list_otc_products(
+    limit: int = Query(default=100, ge=1, le=200),
+    db: Session = Depends(get_db),
+):
     q = db.query(Product).outerjoin(Inventory).outerjoin(Category).options(
         joinedload(Product.inventory),
         joinedload(Product.category),
-    ).filter(Product.is_prescription_required == False, Product.is_active == True)
+    ).filter(Product.is_prescription_required == False, Product.is_active == True).limit(limit)
     return [_product_payload(p) for p in q.all()]
 
 
 @router.get("/categories/", response_model=List[CategorySchema])
-def list_categories(db: Session = Depends(get_db)):
-    """Public product categories listing."""
-    return db.query(Category).all()
+def list_categories(response: Response, db: Session = Depends(get_db)):
+    """Public product categories listing (cached in-process for 60s)."""
+    response.headers["Cache-Control"] = "public, max-age=60"
+    cache_key = f"categories:{id(db.get_bind())}"
+    cached = catalog_cache.get(cache_key)
+    if cached is not None:
+        return cached
+    rows = db.query(Category).all()
+    serialized = [{"id": c.id, "name": c.name, "description": c.description} for c in rows]
+    catalog_cache.set(cache_key, serialized, ttl=60.0)
+    return serialized
 
 
 @router.get("/{product_id}")
