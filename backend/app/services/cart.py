@@ -146,6 +146,8 @@ def apply_cart_discount(db: Session, user_id: int, code: str) -> dict:
 
 
 def create_order_from_cart(db: Session, user_id: int, order_data: OrderCreate, discount_code: Optional[str] = None) -> Order:
+    if not order_data.items:
+        raise ValueError("Cart is empty; order must contain at least one item")
     subtotal = Decimal("0")
     has_pom = False
     order_items_to_create = []
